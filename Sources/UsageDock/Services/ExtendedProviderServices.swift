@@ -466,13 +466,42 @@ struct KimiUsageService {
     }
 }
 
-// MARK: - MiniMax(API Key,Coding Plan)
+// MARK: - MiniMax(API Key,Token Plan / Coding Plan)
 
-/// `GET api.minimax.io(/.cn) /v1/api/openplatform/coding_plan/remains`。
+/// `GET api.minimax.io(/.cn) /v1/token_plan/remains`,旧 Coding Plan Key 回落到
+/// `/v1/api/openplatform/coding_plan/remains`;两个接口响应同构。
 /// `data.model_remains[]` 里 `model_name == "general"` 的一行是编码计划:
 /// `current_interval_remaining_percent`(5 小时,剩余)/ `end_time`(ms)、
 /// `current_weekly_remaining_percent` / `weekly_end_time`。百分比可能是字符串。
+/// `*_status == 3` 且剩余 100% 表示该窗口不限量(如只有周限额的档位),不是
+/// 一个"用了 0%"的窗口,不生成额度条。
 struct MiniMaxUsageService {
+    struct Endpoint: Equatable, Sendable {
+        let url: URL
+        let planName: String
+        let isTokenPlan: Bool
+    }
+
+    /// 国际/国内双区,每区先 Token Plan 后旧接口。
+    static let endpoints: [[Endpoint]] = ["https://api.minimax.io", "https://api.minimaxi.com"].map { host in
+        [
+            Endpoint(
+                url: URL(string: "\(host)/v1/token_plan/remains")!,
+                planName: "Token Plan",
+                isTokenPlan: true
+            ),
+            Endpoint(
+                url: URL(string: "\(host)/v1/api/openplatform/coding_plan/remains")!,
+                planName: "Coding Plan",
+                isTokenPlan: false
+            )
+        ]
+    }
+
+    var request: @Sendable (URL, [String: String]) async throws -> Data = { url, headers in
+        try await ExtendedHTTP.request(.minimax, url: url, headers: headers)
+    }
+
     func fetch(now: Date = .now) async throws -> ProviderQuota {
         try await fetch(apiKey: nil, now: now)
     }
@@ -483,25 +512,59 @@ struct MiniMaxUsageService {
             ?? ProviderSecretStore(provider: .minimax).load() else {
             throw ExtendedProviderError.notConfigured(.minimax)
         }
-        let hosts = ["https://api.minimax.io", "https://api.minimaxi.com"]
+        let headers = ["Authorization": "Bearer \(key)", "Accept": "application/json"]
         var lastError: Error = ExtendedProviderError.invalidResponse(.minimax)
-        for host in hosts {
-            do {
-                let data = try await ExtendedHTTP.request(
-                    .minimax,
-                    url: URL(string: "\(host)/v1/api/openplatform/coding_plan/remains")!,
-                    headers: ["Authorization": "Bearer \(key)", "Accept": "application/json"]
-                )
-                return try Self.parse(data, now: now)
-            } catch {
-                // 国际/国内双区:Key 属于另一区时以业务码或 4xx 拒绝,换区重试。
-                lastError = error
+        var transportError: Error?
+        regions: for region in Self.endpoints {
+            for endpoint in region {
+                try Task.checkCancellation()
+                do {
+                    let data = try await request(endpoint.url, headers)
+                    return try Self.parse(data, now: now, planName: endpoint.planName)
+                } catch {
+                    if Self.isCancellation(error) { throw error }
+                    lastError = error
+                    guard let providerError = error as? ExtendedProviderError else {
+                        // 这一区连不上,旧接口在同一主机上也不会通,直接换区。
+                        transportError = transportError ?? error
+                        continue regions
+                    }
+                    // 旧 Coding Plan Key 在 Token Plan 接口上被拒绝、不存在或没有
+                    // 额度行时才值得再问旧接口;限流和服务端错误不追加请求。
+                    guard endpoint.isTokenPlan, Self.shouldTryLegacy(after: providerError) else {
+                        continue regions
+                    }
+                }
             }
+        }
+        // Key 属于另一区时以业务码或 4xx 拒绝。本区连不上时,另一区的拒绝不能
+        // 说明 Key 失效,保留网络错误。
+        if case ExtendedProviderError.secretRejected = lastError, let transportError {
+            throw transportError
         }
         throw lastError
     }
 
-    static func parse(_ data: Data, now: Date = .now) throws -> ProviderQuota {
+    static func shouldTryLegacy(after error: ExtendedProviderError) -> Bool {
+        switch error {
+        case .secretRejected, .invalidResponse:
+            return true
+        case .requestFailed(_, let status):
+            return status == 404 || status == 405
+        case .notConfigured, .invalidSecret, .notInstalled:
+            return false
+        }
+    }
+
+    private static func isCancellation(_ error: Error) -> Bool {
+        error is CancellationError || (error as? URLError)?.code == .cancelled
+    }
+
+    static func parse(
+        _ data: Data,
+        now: Date = .now,
+        planName: String = "Coding Plan"
+    ) throws -> ProviderQuota {
         guard let body = ExtendedHTTP.json(data) else {
             throw ExtendedProviderError.invalidResponse(.minimax)
         }
@@ -522,6 +585,8 @@ struct MiniMaxUsageService {
             minutes: Int
         ) -> QuotaWindow? {
             guard let remaining = ExtendedHTTP.number(source[percentKey]) else { return nil }
+            let statusKey = percentKey.replacingOccurrences(of: "_remaining_percent", with: "_status")
+            if ExtendedHTTP.number(source[statusKey]) == 3, remaining >= 100 { return nil }
             let resetsAt = ExtendedHTTP.number(source[endKey]).map { Date(timeIntervalSince1970: $0 / 1000) }
             return QuotaWindow(
                 usedPercent: ExtendedHTTP.clamp(100 - remaining),
@@ -576,7 +641,7 @@ struct MiniMaxUsageService {
             provider: .minimax,
             primary: primary,
             secondary: session == nil ? nil : weekly,
-            planName: "Coding Plan",
+            planName: planName,
             capturedAt: now,
             scopedWindows: scopedWindows.isEmpty ? nil : scopedWindows
         )

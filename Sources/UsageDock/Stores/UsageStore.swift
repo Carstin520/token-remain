@@ -121,6 +121,12 @@ final class UsageStore: ObservableObject {
     private let defaults: UserDefaults
     private let providerAccountsStore: ProviderAccountsStore
     private let traeAgentTrajectoryStore: TraeAgentTrajectoryStore
+    /// Home directory local-usage discovery starts from; tests pass their own.
+    private let localUsageHome: URL
+    /// MiniMax Code `v2/sessions` trees found at the last check.
+    private var minimaxCodeSessionRoots: [URL] = []
+    /// WorkBuddy `projects` trees found at the last check.
+    private var workBuddyProjectRoots: [URL] = []
     private var cancellables = Set<AnyCancellable>()
     private var refreshTask: Task<Void, Never>?
     private var historyRefreshTask: Task<Void, Never>?
@@ -595,6 +601,7 @@ final class UsageStore: ObservableObject {
             detector: HostAppQuotaRouteDetector(homeDirectory: home)
         )
         traeAgentTrajectoryStore = TraeAgentTrajectoryStore(defaults: defaults, home: home)
+        localUsageHome = home
         // In-memory hosts/tests can exercise account state without loading
         // shared caches or starting real provider collection.
         if !automaticallyStarts {
@@ -608,6 +615,8 @@ final class UsageStore: ObservableObject {
                 .filter(LocalUsageSourceCatalog.isWellFormed)
         )
         traeAgentDirectories = traeAgentTrajectoryStore.availableDirectories
+        minimaxCodeSessionRoots = MiniMaxCodeDataDirectories.sessionRoots(home: home)
+        workBuddyProjectRoots = WorkBuddyUsageService.projectRoots(home: home)
         if let cached = quotaCache.load() {
             localQuotas = cached.byProvider
             for hostProvider in [ProviderQuota.Provider.claude, .codex] {
@@ -649,6 +658,12 @@ final class UsageStore: ObservableObject {
         )
         if !traeAgentDirectories.isEmpty {
             discoveredLocalUsageSourceIDs.insert(TraeAgentUsageService.agentID)
+        }
+        if !minimaxCodeSessionRoots.isEmpty {
+            discoveredLocalUsageSourceIDs.insert(MiniMaxCodeUsageService.agentID)
+        }
+        if !workBuddyProjectRoots.isEmpty {
+            discoveredLocalUsageSourceIDs.insert(WorkBuddyUsageService.agentID)
         }
         quotaUsageHistory = quotaUsageHistoryCache.load() ?? .empty
         claudeRetryAfter = UserDefaults.standard.object(forKey: claudeRetryAfterKey) as? Date
@@ -1120,6 +1135,11 @@ final class UsageStore: ObservableObject {
             var merged: LocalUsageSnapshot?
             var errors: [String] = []
             let traeDirectories = traeAgentDirectories
+            // A store created since the last pass (first login, new profile).
+            minimaxCodeSessionRoots = MiniMaxCodeDataDirectories.sessionRoots(home: localUsageHome)
+            let minimaxCodeRoots = minimaxCodeSessionRoots
+            workBuddyProjectRoots = WorkBuddyUsageService.projectRoots(home: localUsageHome)
+            let workBuddyRoots = workBuddyProjectRoots
             let monitor = ccusageInputMonitor
             let mayReuse = !userRequested && latestLocalUsageSnapshot != nil
             let cachedParts = userRequested ? nil : ccusageParts
@@ -1130,7 +1150,7 @@ final class UsageStore: ObservableObject {
                     let invocation = try await service.prepareInvocation(days: 30, now: now)
                     let inputs = CCUsageInputMonitor.inputs(
                         for: invocation,
-                        additionalDirectories: traeDirectories,
+                        additionalDirectories: traeDirectories + minimaxCodeRoots + workBuddyRoots,
                         now: now
                     )
                     let changed = monitor.changedGroups(for: inputs, at: now)
@@ -1209,6 +1229,43 @@ final class UsageStore: ObservableObject {
                     errors.append("Trae: \(AsyncDeadline.message(for: error))")
                 }
             }
+            // Should the helper learn this store, its report wins and the app's
+            // own reader steps aside instead of counting the turns twice.
+            let ccusageAlreadyIncludesMiniMaxCode = merged.map { snapshot in
+                let ids = [MiniMaxCodeUsageService.agentID, "mcode"]
+                return snapshot.daily.agents.contains { ids.contains($0.id.lowercased()) }
+                    || snapshot.history.days.contains { day in
+                        day.agents.contains { ids.contains($0.id.lowercased()) }
+                    }
+            } == true
+            if !minimaxCodeRoots.isEmpty, !ccusageAlreadyIncludesMiniMaxCode {
+                do {
+                    let minimaxCode = try await AsyncDeadline.run {
+                        try await MiniMaxCodeUsageService(sessionRoots: minimaxCodeRoots)
+                            .fetchSnapshot(days: 30, now: now)
+                    }
+                    merged = merged.map { $0.merging(minimaxCode) } ?? minimaxCode
+                } catch {
+                    errors.append("MiniMax Code: \(AsyncDeadline.message(for: error))")
+                }
+            }
+            let ccusageAlreadyIncludesWorkBuddy = merged.map { snapshot in
+                snapshot.daily.agents.contains { $0.id.lowercased() == WorkBuddyUsageService.agentID }
+                    || snapshot.history.days.contains { day in
+                        day.agents.contains { $0.id.lowercased() == WorkBuddyUsageService.agentID }
+                    }
+            } == true
+            if !workBuddyRoots.isEmpty, !ccusageAlreadyIncludesWorkBuddy {
+                do {
+                    let workBuddy = try await AsyncDeadline.run {
+                        try await WorkBuddyUsageService(projectRoots: workBuddyRoots)
+                            .fetchSnapshot(days: 30, now: now)
+                    }
+                    merged = merged.map { $0.merging(workBuddy) } ?? workBuddy
+                } catch {
+                    errors.append("WorkBuddy: \(AsyncDeadline.message(for: error))")
+                }
+            }
 
             // Only a complete pass can stand in for an unchanged next one.
             monitor.runDidFinish(
@@ -1264,6 +1321,12 @@ final class UsageStore: ObservableObject {
         )
         if !traeAgentDirectories.isEmpty {
             discoveredLocalUsageSourceIDs.insert(TraeAgentUsageService.agentID)
+        }
+        if !minimaxCodeSessionRoots.isEmpty {
+            discoveredLocalUsageSourceIDs.insert(MiniMaxCodeUsageService.agentID)
+        }
+        if !workBuddyProjectRoots.isEmpty {
+            discoveredLocalUsageSourceIDs.insert(WorkBuddyUsageService.agentID)
         }
 
         let visibleDaily = DailyUsage(

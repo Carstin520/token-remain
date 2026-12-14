@@ -333,11 +333,38 @@ struct AntigravityTokenReader {
 }
 
 /// Reads the authenticated quota service exposed by the running Antigravity
-/// desktop app. The CSRF token is taken from that process's command line, kept
-/// in memory only, and sent exclusively to a loopback address.
+/// desktop app. The CSRF token comes from the discovery record that the
+/// language server writes for itself (Antigravity 2.34+ no longer passes it on
+/// the command line) or, on older versions, from that process's command line.
+/// It is read-only, kept in memory only, and sent exclusively to a loopback
+/// address.
 struct AntigravityLocalUsageProbe {
     struct ProcessInfo: Equatable, Sendable {
         let pid: Int
+        let csrfToken: String
+    }
+
+    /// A running Antigravity language server. `csrfToken` is nil when the
+    /// command line carries none, which is the normal case from 2.34 on.
+    struct LanguageServer: Equatable, Sendable {
+        let pid: Int
+        let csrfToken: String?
+    }
+
+    /// `~/.gemini/antigravity/daemon/hub_<httpPort>.json`, written by the
+    /// language server about itself. Records of exited servers stay behind,
+    /// so a record counts only together with a live process and a port that
+    /// process is listening on.
+    struct HubRecord: Equatable, Sendable {
+        let pid: Int
+        let httpsPort: Int?
+        let httpPort: Int?
+        let csrfToken: String
+    }
+
+    struct Attempt: Equatable, Sendable {
+        let scheme: String
+        let port: Int
         let csrfToken: String
     }
 
@@ -347,19 +374,26 @@ struct AntigravityLocalUsageProbe {
         case quotaUnavailable
     }
 
+    static let maxHubRecordBytes = 64 * 1024
+    static let maxHubRecords = 32
+
     private static let quotaPath =
         "/exa.language_server_pb.LanguageServerService/RetrieveUserQuotaSummary"
     private static let requestBody = Data(
         #"{"metadata":{"ideName":"antigravity","extensionName":"antigravity","ideVersion":"unknown","locale":"en"}}"#.utf8
     )
 
+    var daemonDirectory: URL = FileManager.default.homeDirectoryForCurrentUser
+        .appending(path: ".gemini/antigravity/daemon", directoryHint: .isDirectory)
+
     func fetch(now: Date = .now) async throws -> ProviderQuota {
         let processOutput = try await ProcessRunner.run(
             "/bin/ps",
             arguments: ["-ax", "-o", "pid=,command="]
         )
-        let processes = Self.parseProcesses(String(decoding: processOutput, as: UTF8.self))
-        guard !processes.isEmpty else { throw ProbeError.processUnavailable }
+        let servers = Self.parseLanguageServers(String(decoding: processOutput, as: UTF8.self))
+        guard !servers.isEmpty else { throw ProbeError.processUnavailable }
+        let records = Self.hubRecords(in: daemonDirectory)
 
         let delegate = AntigravityLoopbackSessionDelegate()
         let configuration = URLSessionConfiguration.ephemeral
@@ -369,29 +403,23 @@ struct AntigravityLocalUsageProbe {
         defer { session.invalidateAndCancel() }
 
         var foundPort = false
-        for process in processes {
-            let ports = await Self.listeningPorts(pid: process.pid)
+        for server in servers {
+            let ports = await Self.listeningPorts(pid: server.pid)
             foundPort = foundPort || !ports.isEmpty
-            // Antigravity 2.x normally exposes one self-signed HTTPS port and
-            // one HTTP extension port. Prefer HTTPS, then try the HTTP peer.
-            for scheme in ["https", "http"] {
-                for port in ports {
-                    guard let data = try? await Self.requestQuota(
-                        scheme: scheme,
-                        port: port,
-                        csrfToken: process.csrfToken,
-                        session: session
-                    ), let quota = try? AntigravityUsageParser.parse(data, now: now)
-                    else { continue }
-                    return quota
-                }
+            for attempt in Self.attempts(for: server, records: records, listeningPorts: ports) {
+                guard let data = try? await Self.requestQuota(attempt, session: session),
+                      let quota = try? AntigravityUsageParser.parse(data, now: now)
+                else { continue }
+                return quota
             }
         }
 
         throw foundPort ? ProbeError.quotaUnavailable : ProbeError.portUnavailable
     }
 
-    static func parseProcesses(_ output: String) -> [ProcessInfo] {
+    /// Antigravity language servers in a `ps -ax -o pid=,command=` listing,
+    /// with or without a CSRF token on the command line.
+    static func parseLanguageServers(_ output: String) -> [LanguageServer] {
         output.split(whereSeparator: \.isNewline).compactMap { rawLine in
             let fields = rawLine.split(
                 maxSplits: 1,
@@ -406,11 +434,106 @@ struct AntigravityLocalUsageProbe {
             let isAntigravity = lower.contains("/antigravity.app/")
                 || lower.contains("--app_data_dir antigravity")
                 || lower.contains("--app_data_dir=antigravity")
-            guard isLanguageServer, isAntigravity,
-                  let csrfToken = flag("csrf_token", in: command), !csrfToken.isEmpty
-            else { return nil }
-            return ProcessInfo(pid: pid, csrfToken: csrfToken)
+            guard isLanguageServer, isAntigravity else { return nil }
+            let csrfToken = flag("csrf_token", in: command)
+            return LanguageServer(pid: pid, csrfToken: csrfToken?.isEmpty == false ? csrfToken : nil)
         }
+    }
+
+    /// Servers whose command line still carries the token (before 2.34).
+    static func parseProcesses(_ output: String) -> [ProcessInfo] {
+        parseLanguageServers(output).compactMap { server in
+            server.csrfToken.map { ProcessInfo(pid: server.pid, csrfToken: $0) }
+        }
+    }
+
+    static func parseHubRecord(_ data: Data) -> HubRecord? {
+        guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let pid = integer(object["pid"]), pid > 0,
+              let csrfToken = (object["csrfToken"] as? String)?
+                  .trimmingCharacters(in: .whitespacesAndNewlines),
+              !csrfToken.isEmpty
+        else { return nil }
+        let httpsPort = integer(object["httpsPort"]).flatMap(validPort)
+        let httpPort = integer(object["httpPort"]).flatMap(validPort)
+        guard httpsPort != nil || httpPort != nil else { return nil }
+        return HubRecord(pid: pid, httpsPort: httpsPort, httpPort: httpPort, csrfToken: csrfToken)
+    }
+
+    /// Discovery records, newest first. Only regular `hub_*.json` files of a
+    /// bounded size are read, and nothing is ever written back.
+    static func hubRecords(
+        in directory: URL,
+        fileManager: FileManager = .default
+    ) -> [HubRecord] {
+        let keys: Set<URLResourceKey> = [.isRegularFileKey, .fileSizeKey, .contentModificationDateKey]
+        guard let urls = try? fileManager.contentsOfDirectory(
+            at: directory,
+            includingPropertiesForKeys: Array(keys),
+            options: [.skipsSubdirectoryDescendants]
+        ) else { return [] }
+        let candidates = urls.compactMap { url -> (url: URL, modified: Date)? in
+            let name = url.lastPathComponent
+            guard name.hasPrefix("hub_"), name.hasSuffix(".json"),
+                  let values = try? url.resourceValues(forKeys: keys),
+                  values.isRegularFile == true,
+                  let size = values.fileSize, size > 0, size <= maxHubRecordBytes
+            else { return nil }
+            return (url, values.contentModificationDate ?? .distantPast)
+        }
+        return candidates
+            .sorted { $0.modified > $1.modified }
+            .prefix(maxHubRecords)
+            .compactMap { candidate in
+                (try? Data(contentsOf: candidate.url)).flatMap(parseHubRecord)
+            }
+    }
+
+    /// Requests worth sending to one live server. A record applies only when
+    /// it names this process and a port the process really listens on, so a
+    /// record left by an exited server (or a recycled PID) is never used
+    /// against another process's port. HTTPS is preferred over its HTTP peer.
+    static func attempts(
+        for server: LanguageServer,
+        records: [HubRecord],
+        listeningPorts: [Int]
+    ) -> [Attempt] {
+        var attempts: [Attempt] = []
+        func add(_ attempt: Attempt) {
+            if !attempts.contains(attempt) { attempts.append(attempt) }
+        }
+        for record in records where record.pid == server.pid {
+            if let port = record.httpsPort, listeningPorts.contains(port) {
+                add(Attempt(scheme: "https", port: port, csrfToken: record.csrfToken))
+            }
+            if let port = record.httpPort, listeningPorts.contains(port) {
+                add(Attempt(scheme: "http", port: port, csrfToken: record.csrfToken))
+            }
+        }
+        if let csrfToken = server.csrfToken {
+            // Antigravity 2.x before 2.34 exposes one self-signed HTTPS port
+            // and one HTTP extension port, and does not say which is which.
+            for scheme in ["https", "http"] {
+                for port in listeningPorts {
+                    add(Attempt(scheme: scheme, port: port, csrfToken: csrfToken))
+                }
+            }
+        }
+        return attempts
+    }
+
+    private static func integer(_ value: Any?) -> Int? {
+        // JSON booleans bridge to NSNumber too; a record never uses them here.
+        guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID() else {
+            return nil
+        }
+        let double = number.doubleValue
+        guard double == double.rounded(), abs(double) < 1e15 else { return nil }
+        return number.intValue
+    }
+
+    private static func validPort(_ port: Int) -> Int? {
+        (1...65_535).contains(port) ? port : nil
     }
 
     static func parseListeningPorts(_ output: String) -> [Int] {
@@ -450,12 +573,10 @@ struct AntigravityLocalUsageProbe {
     }
 
     private static func requestQuota(
-        scheme: String,
-        port: Int,
-        csrfToken: String,
+        _ attempt: Attempt,
         session: URLSession
     ) async throws -> Data {
-        guard let url = URL(string: "\(scheme)://127.0.0.1:\(port)\(quotaPath)") else {
+        guard let url = URL(string: "\(attempt.scheme)://127.0.0.1:\(attempt.port)\(quotaPath)") else {
             throw ProbeError.portUnavailable
         }
         var request = URLRequest(url: url)
@@ -464,7 +585,7 @@ struct AntigravityLocalUsageProbe {
         request.httpBody = requestBody
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("1", forHTTPHeaderField: "Connect-Protocol-Version")
-        request.setValue(csrfToken, forHTTPHeaderField: "X-Codeium-Csrf-Token")
+        request.setValue(attempt.csrfToken, forHTTPHeaderField: "X-Codeium-Csrf-Token")
 
         let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
