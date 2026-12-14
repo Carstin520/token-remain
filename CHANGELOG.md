@@ -3,6 +3,39 @@
 All notable product changes are recorded here. TokenRemain uses Semantic
 Versioning for public releases.
 
+## 1.5.4 (build 51) — 2026-12-14
+
+### Fixed
+
+- Show Antigravity quota again with Antigravity 2.34 and later. Those versions
+  no longer pass their local access token on the command line, so TokenRemain
+  reported Antigravity as not detected while it was running. It now reads the
+  discovery record Antigravity writes for its own tools.
+- Say that Antigravity is running when its quota cannot be read, instead of
+  saying it was not detected.
+- Read MiniMax quota for Token Plan keys. TokenRemain asks the Token Plan
+  endpoint first and falls back to the Coding Plan endpoint, and names the plan
+  that answered.
+- Leave out a MiniMax window the plan does not limit instead of drawing it as
+  a 0% meter.
+- Report a network error, not a rejected key, when one MiniMax region cannot
+  be reached and the other does not know the key.
+
+### Added
+
+- Read MiniMax Code local usage from its session histories. It appears as
+  MiniMax Code in Trends and Data Sources, beside the MiniMax quota.
+- Read WorkBuddy local usage from its session transcripts. It appears as
+  WorkBuddy in Trends and Data Sources.
+- Read DeepSeek Harness local usage through the bundled ccusage helper. It
+  appears as DeepSeek Harness in Trends and Data Sources, and new sessions
+  refresh local usage.
+
+### Changed
+
+- Update the bundled Universal ccusage helper to 20.1.3 with verified official
+  package integrity, architecture and license metadata.
+
 ## 1.5.3 (build 50) — 2026-11-23
 
 ### Fixed
