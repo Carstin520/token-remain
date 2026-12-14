@@ -505,23 +505,50 @@ async function collectKimiLocal(credential, { fetchImpl, now }) {
   return parseKimiUsage(body, now);
 }
 
+// Each region asks the Token Plan endpoint first and the legacy Coding Plan
+// endpoint second; both answer with the same model_remains rows.
+const MINIMAX_ENDPOINTS = ["https://api.minimax.io", "https://api.minimaxi.com"].map((host) => [
+  { url: `${host}/v1/token_plan/remains`, planName: "Token Plan", tokenPlan: true },
+  { url: `${host}/v1/api/openplatform/coding_plan/remains`, planName: "Coding Plan", tokenPlan: false },
+]);
+
+export function parseMiniMaxUsage(body, { now = Date.now(), planName = "Coding Plan" } = {}) {
+  const rows = body?.data?.model_remains ?? body?.model_remains ?? [];
+  const row = rows.find((item) => item.model_name === "general") || rows[0];
+  if (!row) throw Object.assign(new Error("MiniMax returned no plan quota"), { invalidResponse: true });
+  const windows = [];
+  for (const [prefix, endKey, windowMinutes] of [["current_interval", "end_time", 300], ["current_weekly", "weekly_end_time", 10_080]]) {
+    const remaining = numeric(row[`${prefix}_remaining_percent`]);
+    // Status 3 at 100% is a window without a limit, not one that is 0% used.
+    if (remaining === undefined || numeric(row[`${prefix}_status`]) === 3 && remaining >= 100) continue;
+    windows.push({ usedPercent: clamp(100 - remaining), windowMinutes, ...(resetTime(row[endKey]) ? { resetsAt: resetTime(row[endKey]) } : {}) });
+  }
+  if (!windows.length) throw Object.assign(new Error("MiniMax returned no plan quota"), { invalidResponse: true });
+  return quota("minimax", windows, { now, planName });
+}
+
 async function collectMiniMax(secret, { fetchImpl, now }) {
   let lastError;
-  for (const host of ["https://api.minimax.io", "https://api.minimaxi.com"]) {
-    try {
-      const body = await fetchPayload(`${host}/v1/api/openplatform/coding_plan/remains`, { headers: fetchHeaders(secret) }, { fetchImpl });
-      const rows = body?.data?.model_remains ?? body?.model_remains ?? [];
-      const row = rows.find((item) => item.model_name === "general") || rows[0];
-      if (!row) throw new Error("MiniMax returned no Coding Plan quota");
-      const windows = [];
-      const session = numeric(row.current_interval_remaining_percent);
-      const weekly = numeric(row.current_weekly_remaining_percent);
-      if (session !== undefined) windows.push({ usedPercent: clamp(100 - session), windowMinutes: 300, ...(resetTime(row.end_time) ? { resetsAt: resetTime(row.end_time) } : {}) });
-      if (weekly !== undefined) windows.push({ usedPercent: clamp(100 - weekly), windowMinutes: 10_080, ...(resetTime(row.weekly_end_time) ? { resetsAt: resetTime(row.weekly_end_time) } : {}) });
-      return quota("minimax", windows, { now, planName: "Coding Plan" });
-    } catch (error) { lastError = error; }
+  let transportError;
+  regions: for (const region of MINIMAX_ENDPOINTS) {
+    for (const endpoint of region) {
+      try {
+        const body = await fetchPayload(endpoint.url, { headers: fetchHeaders(secret) }, { fetchImpl });
+        return parseMiniMaxUsage(body, { now, planName: endpoint.planName });
+      } catch (error) {
+        lastError = error;
+        const answered = error?.statusCode !== undefined || error?.invalidResponse === true;
+        // An unreachable host will not answer its legacy path either.
+        if (!answered) { transportError ??= error; continue regions; }
+        // Only a rejected key, a missing endpoint or an empty plan is worth a
+        // legacy request; rate limits and outages add none.
+        const tryLegacy = error.requiresSignIn === true || error.invalidResponse === true || error.statusCode === 404 || error.statusCode === 405;
+        if (!endpoint.tokenPlan || !tryLegacy) continue regions;
+      }
+    }
   }
-  throw lastError;
+  // The other region rejecting the key says nothing while its own is unreachable.
+  throw lastError?.requiresSignIn === true && transportError ? transportError : lastError;
 }
 
 function mimoMetric(row) {

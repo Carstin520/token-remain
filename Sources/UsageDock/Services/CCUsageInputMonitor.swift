@@ -106,7 +106,10 @@ final class CCUsageInputMonitor: @unchecked Sendable {
         ("ANTIGRAVITY_DATA_DIR", [".gemini", ".config/antigravity"]),
         ("GROK_HOME", [".grok"]),
         ("ZCODE_HOME", [".zcode"]),
-        ("CLINE_DATA_DIR", clineDefaults)
+        ("CLINE_DATA_DIR", clineDefaults),
+        // ccusage 20.1.3 (`adapters/dsh/src/paths.rs`) reads `sessions/` under
+        // each DeepSeek Harness root.
+        ("DSH_HOME", [".dsh"])
     ]
     /// Cline keeps a CLI home plus one extension store per VS Code-family
     /// editor. The list mirrors ccusage 20.0.51 (`adapters/cline/src/paths.rs`),

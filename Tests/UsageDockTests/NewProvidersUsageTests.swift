@@ -430,6 +430,126 @@ struct AntigravityUsageParserTests {
         ])
     }
 
+    @Test("Antigravity 2.34+ servers are found without a command-line token")
+    func localLanguageServerDiscoveryWithoutToken() {
+        let listing = """
+          201 /Applications/Antigravity.app/Contents/Resources/bin/language_server --standalone --override_ide_name antigravity --subclient_type hub --https_server_port 0 --app_data_dir antigravity --read_host_bridge_token_from_stdin
+          202 /Applications/Antigravity.app/Contents/Resources/bin/language_server --csrf_token legacy --app_data_dir antigravity
+          203 /Applications/Antigravity.app/Contents/MacOS/Electron
+          204 /tmp/language_server --standalone --app_data_dir another-app
+        """
+        #expect(AntigravityLocalUsageProbe.parseLanguageServers(listing) == [
+            .init(pid: 201, csrfToken: nil),
+            .init(pid: 202, csrfToken: "legacy")
+        ])
+        // The command-line reader still reports only servers that carry a token.
+        #expect(AntigravityLocalUsageProbe.parseProcesses(listing) == [
+            .init(pid: 202, csrfToken: "legacy")
+        ])
+    }
+
+    @Test("Hub discovery records decode and reject incomplete payloads")
+    func hubRecordDecoding() {
+        func parse(_ json: String) -> AntigravityLocalUsageProbe.HubRecord? {
+            AntigravityLocalUsageProbe.parseHubRecord(Data(json.utf8))
+        }
+        #expect(
+            parse(#"{"pid":201,"httpsPort":54321,"httpPort":54322,"lsVersion":"2.35.2","csrfToken":"hub-token"}"#)
+                == .init(pid: 201, httpsPort: 54321, httpPort: 54322, csrfToken: "hub-token")
+        )
+        // 2.32 also writes an lspPort; unknown keys are ignored.
+        #expect(
+            parse(#"{"pid":7,"httpPort":4000,"lspPort":4001,"csrfToken":"t"}"#)
+                == .init(pid: 7, httpsPort: nil, httpPort: 4000, csrfToken: "t")
+        )
+        #expect(parse(#"{"pid":201,"httpsPort":54321,"httpPort":54322}"#) == nil)
+        #expect(parse(#"{"pid":201,"httpsPort":54321,"csrfToken":"  "}"#) == nil)
+        #expect(parse(#"{"pid":0,"httpPort":54322,"csrfToken":"t"}"#) == nil)
+        #expect(parse(#"{"pid":"201","httpPort":54322,"csrfToken":"t"}"#) == nil)
+        #expect(parse(#"{"pid":201,"httpPort":70000,"httpsPort":0,"csrfToken":"t"}"#) == nil)
+        #expect(parse(#"{"pid":true,"httpPort":54322,"csrfToken":"t"}"#) == nil)
+        #expect(parse("[]") == nil)
+        #expect(parse("{broken") == nil)
+    }
+
+    @Test("Hub records are read newest first and only from bounded hub_*.json files")
+    func hubRecordDirectoryScan() throws {
+        let fileManager = FileManager.default
+        let directory = fileManager.temporaryDirectory
+            .appending(path: "antigravity-hub-\(UUID().uuidString)", directoryHint: .isDirectory)
+        try fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? fileManager.removeItem(at: directory) }
+
+        func write(_ name: String, _ json: String, modified: TimeInterval) throws {
+            let url = directory.appending(path: name)
+            try Data(json.utf8).write(to: url)
+            try fileManager.setAttributes(
+                [.modificationDate: Date(timeIntervalSince1970: modified)],
+                ofItemAtPath: url.path
+            )
+        }
+        try write("hub_1.json", #"{"pid":1,"httpPort":1001,"csrfToken":"old"}"#, modified: 1_000)
+        try write("hub_2.json", #"{"pid":2,"httpPort":1002,"csrfToken":"new"}"#, modified: 2_000)
+        try write("hub_3.json", "not json", modified: 3_000)
+        try write("other.json", #"{"pid":4,"httpPort":1004,"csrfToken":"ignored"}"#, modified: 4_000)
+        try write(
+            "hub_5.json",
+            #"{"pid":5,"httpPort":1005,"csrfToken":""# + String(
+                repeating: "x",
+                count: AntigravityLocalUsageProbe.maxHubRecordBytes
+            ) + #""}"#,
+            modified: 5_000
+        )
+        try fileManager.createDirectory(
+            at: directory.appending(path: "hub_6.json", directoryHint: .isDirectory),
+            withIntermediateDirectories: true
+        )
+
+        #expect(AntigravityLocalUsageProbe.hubRecords(in: directory) == [
+            .init(pid: 2, httpsPort: nil, httpPort: 1002, csrfToken: "new"),
+            .init(pid: 1, httpsPort: nil, httpPort: 1001, csrfToken: "old")
+        ])
+        #expect(
+            AntigravityLocalUsageProbe.hubRecords(in: directory.appending(path: "missing")).isEmpty
+        )
+    }
+
+    @Test("A hub record is used only for its own live process and listening port")
+    func hubRecordAttempts() {
+        typealias Probe = AntigravityLocalUsageProbe
+        let record = Probe.HubRecord(pid: 201, httpsPort: 54321, httpPort: 54322, csrfToken: "hub-token")
+        let stale = Probe.HubRecord(pid: 999, httpsPort: 54321, httpPort: 54322, csrfToken: "stale-token")
+        let modern = Probe.LanguageServer(pid: 201, csrfToken: nil)
+
+        // Stale records of exited servers sit beside the live one.
+        #expect(
+            Probe.attempts(for: modern, records: [stale, record], listeningPorts: [54321, 54322]) == [
+                .init(scheme: "https", port: 54321, csrfToken: "hub-token"),
+                .init(scheme: "http", port: 54322, csrfToken: "hub-token")
+            ]
+        )
+        // A recycled PID whose recorded ports this process does not listen on.
+        #expect(Probe.attempts(for: modern, records: [record], listeningPorts: [60000]).isEmpty)
+        #expect(
+            Probe.attempts(for: modern, records: [record], listeningPorts: [54322]) == [
+                .init(scheme: "http", port: 54322, csrfToken: "hub-token")
+            ]
+        )
+        #expect(Probe.attempts(for: modern, records: [stale], listeningPorts: [54321, 54322]).isEmpty)
+        #expect(Probe.attempts(for: modern, records: [], listeningPorts: [54321]).isEmpty)
+
+        // Before 2.34 the command-line token keeps working with no record.
+        let legacy = Probe.LanguageServer(pid: 101, csrfToken: "cli-token")
+        #expect(
+            Probe.attempts(for: legacy, records: [stale], listeningPorts: [60734, 60735]) == [
+                .init(scheme: "https", port: 60734, csrfToken: "cli-token"),
+                .init(scheme: "https", port: 60735, csrfToken: "cli-token"),
+                .init(scheme: "http", port: 60734, csrfToken: "cli-token"),
+                .init(scheme: "http", port: 60735, csrfToken: "cli-token")
+            ]
+        )
+    }
+
     @Test("Local lsof output is reduced to unique listening ports")
     func localPortDiscovery() {
         let listing = """

@@ -6,14 +6,14 @@ without requiring Node.js, npm, or a first-launch package download.
 
 - arm64 package: `@ccusage/ccusage-darwin-arm64`
 - x86_64 package: `@ccusage/ccusage-darwin-x64`
-- Version: `20.0.51`
+- Version: `20.1.3`
 - Platform: Universal macOS (arm64 + x86_64), minimum macOS 14
 - License: MIT; see `LICENSE`
-- arm64 npm source: `https://registry.npmjs.org/@ccusage/ccusage-darwin-arm64/-/ccusage-darwin-arm64-20.0.51.tgz`
-- x86_64 npm source: `https://registry.npmjs.org/@ccusage/ccusage-darwin-x64/-/ccusage-darwin-x64-20.0.51.tgz`
-- arm64 SHA-256: `81a9af33657b5bf6247975ae8e5969ac71367c5a579fd4edeb946dc03ac0aa02`
-- x86_64 SHA-256: `180eab92960d2b880c38278040b67b2446c46d1e41cff62851437341c68e75ef`
-- Universal SHA-256: `834f7d9faec29c3726b08e3c0fc859e53b42963e973363d24eed1a461129bf00`
+- arm64 npm source: `https://registry.npmjs.org/@ccusage/ccusage-darwin-arm64/-/ccusage-darwin-arm64-20.1.3.tgz`
+- x86_64 npm source: `https://registry.npmjs.org/@ccusage/ccusage-darwin-x64/-/ccusage-darwin-x64-20.1.3.tgz`
+- arm64 SHA-256: `a9a2a44b1e4296cbfa47e01f3f002ce8df5c1f26674be35f6fe3ddd425d7cccb`
+- x86_64 SHA-256: `5e2f2873ff94afb57f4778f5e7ade09ab492f891c8c2c8637fc4729702c6e641`
+- Universal SHA-256: `7916e1ae516ac9d2df7073f72c27a48ea2e3096c802e7ad176ba4d87cf029d24`
 
 The release build copies the executable to `TokenRemain.app/Contents/Helpers`,
 signs it with the same identity as the application, and verifies its version and
