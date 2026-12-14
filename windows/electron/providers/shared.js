@@ -52,8 +52,11 @@ export async function fetchPayload(url, options = {}, { fetchImpl = fetch, timeo
     redirect: "error",
   });
   if (!response.ok) {
-    if (response.status === 401 || response.status === 403) throw signInRequiredError(`Local credential was rejected (${response.status})`);
-    throw new Error(`Provider request failed (${response.status})`);
+    const error = response.status === 401 || response.status === 403
+      ? signInRequiredError(`Local credential was rejected (${response.status})`)
+      : new Error(`Provider request failed (${response.status})`);
+    error.statusCode = response.status;
+    throw error;
   }
   const length = numeric(response.headers.get("content-length"));
   if (length && length > 4 * 1024 * 1024) throw new Error("Provider response is unexpectedly large");

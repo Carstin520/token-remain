@@ -983,7 +983,7 @@ enum LocalUsageSourceCatalog {
     }
 
     /// Matches the source IDs published by the bundled ccusage helper, plus the
-    /// app-owned Trae Agent trajectory parser.
+    /// app-owned MiniMax Code, WorkBuddy and Trae Agent parsers.
     static let supported: [Definition] = [
         .init(id: "claude", displayName: "Claude Code"),
         .init(id: "codex", displayName: "Codex"),
@@ -1003,6 +1003,9 @@ enum LocalUsageSourceCatalog {
         .init(id: "antigravity", displayName: "Antigravity"),
         .init(id: "grok", displayName: "Grok Build CLI"),
         .init(id: "zcode", displayName: "ZCode"),
+        .init(id: "dsh", displayName: "DeepSeek Harness"),
+        .init(id: "minimax", displayName: "MiniMax Code"),
+        .init(id: "workbuddy", displayName: "WorkBuddy"),
         .init(id: "trae-agent", displayName: "Trae Agent")
     ]
 

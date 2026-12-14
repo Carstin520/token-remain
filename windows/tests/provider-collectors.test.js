@@ -1,10 +1,14 @@
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import {
+  antigravityAttempts,
+  antigravityHubRecords,
   openCodeQuota,
+  parseAntigravityHubRecord,
+  parseAntigravityLanguageServers,
   parseAntigravityUsage,
   parseCodeiumUsage,
   parseCopilotUsage,
@@ -16,6 +20,7 @@ import {
   collectManualProvider,
   parseKimiUsage,
   parseMiMoUsage,
+  parseMiniMaxUsage,
   parseOllamaUsage,
   parseOpenRouterUsage,
   parseQoderUsage,
@@ -228,7 +233,7 @@ test("All local-credential adapters parse provider responses without Mac Sync", 
     if (url.endsWith("/key")) return response({ data: { is_free_tier: false } });
     if (url.includes("deepseek.com/user/balance")) return response({ is_available: true, balance_infos: [{ total_balance: "18.5", currency: "USD" }] });
     if (url.includes("api.kimi.com/coding/v1/usages")) return response({ limits: [{ detail: { used: 2, limit: 10 }, window: { duration: 5, timeUnit: "HOUR" } }] });
-    if (url.includes("coding_plan/remains")) return response({ data: { model_remains: [{ model_name: "general", current_interval_remaining_percent: 75, current_weekly_remaining_percent: 60 }] } });
+    if (url.includes("token_plan/remains")) return response({ data: { model_remains: [{ model_name: "general", current_interval_remaining_percent: 75, current_weekly_remaining_percent: 60 }] } });
     if (url.includes("xiaomimimo.com/api/v1/balance")) return response({ data: { quota: { name: "month_total_token", used: 30, limit: 100 } } });
     if (url.includes("qoder.com/api")) return response({ data: { totalQuota: { quotaSummary: { usedValue: 20, limitValue: 100 } }, sharedQuota: { quotaSummary: { usedValue: 5, limitValue: 50 } } } });
     if (url.includes("open.volcengineapi.com")) return response({ Result: { Usage: { Percent: 33 } } });
@@ -333,4 +338,104 @@ test("Qoder, Kimi, and Z.ai prefer app-owned Windows sessions before manual fall
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
+});
+
+test("Antigravity 2.34+ is discovered through its hub record instead of the command line", async () => {
+  const servers = parseAntigravityLanguageServers([
+    "201\tC:\\Programs\\Antigravity\\resources\\bin\\language_server.exe --standalone --subclient_type hub --app_data_dir antigravity --read_host_bridge_token_from_stdin",
+    "202\tC:\\Programs\\Antigravity\\resources\\bin\\language_server.exe --csrf_token legacy --app_data_dir antigravity",
+    "203\tC:\\Other\\language_server.exe --app_data_dir another-app",
+    "x\tC:\\Programs\\Antigravity\\language_server.exe",
+  ].join("\r\n"));
+  assert.deepEqual(servers, [{ pid: 201 }, { pid: 202, csrfToken: "legacy" }]);
+
+  assert.deepEqual(
+    parseAntigravityHubRecord({ pid: 201, httpsPort: 54321, httpPort: 54322, lsVersion: "2.35.2", csrfToken: "hub-token" }),
+    { pid: 201, httpsPort: 54321, httpPort: 54322, csrfToken: "hub-token" },
+  );
+  for (const broken of [
+    { pid: 201, httpPort: 54322 },
+    { pid: 201, httpPort: 54322, csrfToken: "  " },
+    { pid: "201", httpPort: 54322, csrfToken: "t" },
+    { pid: 0, httpPort: 54322, csrfToken: "t" },
+    { pid: 201, httpPort: 70000, httpsPort: 0, csrfToken: "t" },
+    [], null,
+  ]) assert.equal(parseAntigravityHubRecord(broken), undefined);
+
+  const record = { pid: 201, httpsPort: 54321, httpPort: 54322, csrfToken: "hub-token" };
+  const stale = { pid: 999, httpsPort: 54321, httpPort: 54322, csrfToken: "stale-token" };
+  assert.deepEqual(antigravityAttempts(servers[0], [stale, record], [54321, 54322]), [
+    { scheme: "https", port: 54321, csrfToken: "hub-token" },
+    { scheme: "http", port: 54322, csrfToken: "hub-token" },
+  ]);
+  assert.deepEqual(antigravityAttempts(servers[0], [record], [60000]), []);
+  assert.deepEqual(antigravityAttempts(servers[0], [stale], [54321, 54322]), []);
+  // Before 2.34 the command-line token keeps the original probing order.
+  assert.deepEqual(antigravityAttempts(servers[1], [stale], [60734, 60735]), [
+    { scheme: "https", port: 60734, csrfToken: "legacy" },
+    { scheme: "http", port: 60734, csrfToken: "legacy" },
+    { scheme: "https", port: 60735, csrfToken: "legacy" },
+    { scheme: "http", port: 60735, csrfToken: "legacy" },
+  ]);
+
+  const directory = await mkdtemp(join(tmpdir(), "tokenremain-antigravity-hub-"));
+  try {
+    await writeFile(join(directory, "hub_1.json"), JSON.stringify({ pid: 1, httpPort: 1001, csrfToken: "old" }));
+    await utimes(join(directory, "hub_1.json"), 1_000, 1_000);
+    await writeFile(join(directory, "hub_2.json"), JSON.stringify({ pid: 2, httpPort: 1002, csrfToken: "new" }));
+    await utimes(join(directory, "hub_2.json"), 2_000, 2_000);
+    await writeFile(join(directory, "hub_3.json"), "not json");
+    await writeFile(join(directory, "other.json"), JSON.stringify({ pid: 4, httpPort: 1004, csrfToken: "ignored" }));
+    await writeFile(join(directory, "hub_5.json"), JSON.stringify({ pid: 5, httpPort: 1005, csrfToken: "x".repeat(64 * 1024) }));
+    await mkdir(join(directory, "hub_6.json"));
+    assert.deepEqual(await antigravityHubRecords(directory), [
+      { pid: 2, httpPort: 1002, csrfToken: "new" },
+      { pid: 1, httpPort: 1001, csrfToken: "old" },
+    ]);
+    assert.deepEqual(await antigravityHubRecords(join(directory, "missing")), []);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("MiniMax asks the Token Plan endpoint first and falls back to Coding Plan per region", async () => {
+  const body = { data: { model_remains: [{ model_name: "general", current_interval_remaining_percent: 75, current_weekly_remaining_percent: 60 }] } };
+  const failure = (status) => ({ ok: false, status, headers: { get: () => null }, json: async () => ({}), text: async () => "" });
+  const run = async (respond) => {
+    const requests = [];
+    const result = await collectManualProvider("minimax", {
+      storedSecret: "minimax-key", env: { USERPROFILE: "/nonexistent" }, now: NOW,
+      fetchImpl: async (input) => { requests.push(String(input)); return respond(String(input)); },
+    }).then((quota) => ({ quota }), (error) => ({ error }));
+    return { requests, ...result };
+  };
+
+  const modern = await run(() => response(body));
+  assert.deepEqual(modern.requests, ["https://api.minimax.io/v1/token_plan/remains"]);
+  assert.equal(modern.quota.planName, "Token Plan");
+  assert.deepEqual(modern.quota.windows.map((window) => window.usedPercent), [25, 40]);
+
+  const legacy = await run((url) => {
+    if (url === "https://api.minimax.io/v1/token_plan/remains") return failure(401);
+    if (url === "https://api.minimax.io/v1/api/openplatform/coding_plan/remains") return failure(400);
+    if (url === "https://api.minimaxi.com/v1/token_plan/remains") return failure(404);
+    return response(body);
+  });
+  assert.equal(legacy.quota.planName, "Coding Plan");
+  assert.equal(legacy.requests.length, 4);
+
+  const limited = await run((url) => failure(url.includes("minimax.io") ? 429 : 503));
+  assert.deepEqual(limited.requests, ["https://api.minimax.io/v1/token_plan/remains", "https://api.minimaxi.com/v1/token_plan/remains"]);
+  assert.match(limited.error.message, /503/);
+
+  const unreachable = await run((url) => {
+    if (url.includes("minimax.io")) throw new TypeError("fetch failed");
+    return failure(401);
+  });
+  assert.equal(unreachable.requests.length, 3);
+  assert.equal(unreachable.error.message, "fetch failed");
+
+  // A weekly-only tier reports the 5-hour window as unlimited (status 3).
+  const weeklyOnly = parseMiniMaxUsage({ model_remains: [{ model_name: "general", current_interval_remaining_percent: 100, current_interval_status: 3, current_weekly_remaining_percent: 85, weekly_end_time: NOW + 60_000 }] }, { now: NOW, planName: "Token Plan" });
+  assert.deepEqual(weeklyOnly.windows.map((window) => [window.windowMinutes, window.usedPercent]), [[10_080, 15]]);
 });

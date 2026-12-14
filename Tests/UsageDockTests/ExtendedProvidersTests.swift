@@ -209,6 +209,132 @@ struct ExtendedProvidersTests {
         #expect(quota.uniqueScopedWindows.first?.window.usedPercent == 100)
     }
 
+    @Test("MiniMax unlimited windows are not drawn as empty meters")
+    func minimaxUnlimitedWindow() throws {
+        // A weekly-only tier reports the 5-hour window as status 3 (no limit).
+        let payload = """
+        {"model_remains": [
+            {"model_name": "general",
+             "current_interval_remaining_percent": 100, "current_interval_status": 3,
+             "current_weekly_remaining_percent": 85, "current_weekly_status": 1,
+             "weekly_end_time": 1784500000000}
+        ]}
+        """
+        let quota = try MiniMaxUsageService.parse(Data(payload.utf8), planName: "Token Plan")
+        #expect(quota.primary.windowMinutes == 10_080)
+        #expect(quota.primary.usedPercent == 15)
+        #expect(quota.secondary == nil)
+        #expect(quota.planName == "Token Plan")
+
+        // Status 3 with a real remaining figure is still a measured window.
+        let measured = """
+        {"model_remains": [{"model_name": "general",
+            "current_interval_remaining_percent": 60, "current_interval_status": 3}]}
+        """
+        #expect(try MiniMaxUsageService.parse(Data(measured.utf8)).primary.usedPercent == 40)
+    }
+
+    private actor MiniMaxRequestLog {
+        private(set) var urls: [String] = []
+        func record(_ url: URL) { urls.append(url.absoluteString) }
+    }
+
+    private static let minimaxQuotaBody = Data("""
+    {"data": {"model_remains": [{"model_name": "general",
+        "current_interval_remaining_percent": 75, "current_weekly_remaining_percent": 50}]}}
+    """.utf8)
+
+    private func minimaxService(
+        log: MiniMaxRequestLog,
+        respond: @escaping @Sendable (String) throws -> Data
+    ) -> MiniMaxUsageService {
+        var service = MiniMaxUsageService()
+        service.request = { url, headers in
+            #expect(headers["Authorization"] == "Bearer test-key")
+            await log.record(url)
+            return try respond(url.absoluteString)
+        }
+        return service
+    }
+
+    @Test("MiniMax asks the Token Plan endpoint first")
+    func minimaxTokenPlanFirst() async throws {
+        let log = MiniMaxRequestLog()
+        let service = minimaxService(log: log) { _ in Self.minimaxQuotaBody }
+        let quota = try await service.fetch(apiKey: " test-key ")
+        #expect(quota.planName == "Token Plan")
+        #expect(quota.primary.usedPercent == 25)
+        #expect(await log.urls == ["https://api.minimax.io/v1/token_plan/remains"])
+    }
+
+    @Test("A legacy MiniMax Coding Plan key falls back within its own region")
+    func minimaxLegacyFallback() async throws {
+        let log = MiniMaxRequestLog()
+        let service = minimaxService(log: log) { url in
+            switch url {
+            case "https://api.minimax.io/v1/token_plan/remains":
+                throw ExtendedProviderError.secretRejected(.minimax, 401)
+            case "https://api.minimax.io/v1/api/openplatform/coding_plan/remains":
+                throw ExtendedProviderError.requestFailed(.minimax, 400)
+            case "https://api.minimaxi.com/v1/token_plan/remains":
+                throw ExtendedProviderError.requestFailed(.minimax, 404)
+            default:
+                return Self.minimaxQuotaBody
+            }
+        }
+        let quota = try await service.fetch(apiKey: "test-key")
+        #expect(quota.planName == "Coding Plan")
+        #expect(await log.urls == [
+            "https://api.minimax.io/v1/token_plan/remains",
+            "https://api.minimax.io/v1/api/openplatform/coding_plan/remains",
+            "https://api.minimaxi.com/v1/token_plan/remains",
+            "https://api.minimaxi.com/v1/api/openplatform/coding_plan/remains"
+        ])
+    }
+
+    @Test("MiniMax rate limits and outages do not add legacy requests")
+    func minimaxNoLegacyAfterServerError() async {
+        let log = MiniMaxRequestLog()
+        let service = minimaxService(log: log) { url in
+            throw ExtendedProviderError.requestFailed(.minimax, url.contains("minimax.io") ? 429 : 503)
+        }
+        await #expect(throws: ExtendedProviderError.self) {
+            _ = try await service.fetch(apiKey: "test-key")
+        }
+        #expect(await log.urls == [
+            "https://api.minimax.io/v1/token_plan/remains",
+            "https://api.minimaxi.com/v1/token_plan/remains"
+        ])
+    }
+
+    @Test("An unreachable MiniMax region is not reported as a rejected key")
+    func minimaxTransportFailureOutranksForeignRejection() async {
+        let log = MiniMaxRequestLog()
+        let service = minimaxService(log: log) { url in
+            if url.contains("minimax.io") { throw URLError(.timedOut) }
+            throw ExtendedProviderError.secretRejected(.minimax, 401)
+        }
+        await #expect(throws: URLError.self) {
+            _ = try await service.fetch(apiKey: "test-key")
+        }
+        // The unreachable host is not asked twice; the other region gets both tries.
+        #expect(await log.urls == [
+            "https://api.minimax.io/v1/token_plan/remains",
+            "https://api.minimaxi.com/v1/token_plan/remains",
+            "https://api.minimaxi.com/v1/api/openplatform/coding_plan/remains"
+        ])
+    }
+
+    @Test("MiniMax stops asking once the refresh is cancelled")
+    func minimaxCancellation() async {
+        let log = MiniMaxRequestLog()
+        let service = minimaxService(log: log) { _ in throw URLError(.cancelled) }
+        await #expect(throws: URLError.self) {
+            _ = try await service.fetch(apiKey: "test-key")
+        }
+        #expect(await log.urls == ["https://api.minimax.io/v1/token_plan/remains"])
+    }
+
     @Test("MiMo month_total_token is found anywhere in the payload")
     func mimo() throws {
         let payload = """

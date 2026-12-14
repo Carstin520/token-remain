@@ -139,6 +139,28 @@ struct CCUsageInputMonitorTests {
         #expect(directories.contains("desktop/.claude/projects"))
     }
 
+    @Test("DeepSeek Harness roots are watched")
+    func deepSeekHarnessDirectoriesAreWatched() throws {
+        let home = try Self.makeHome()
+        defer { try? FileManager.default.removeItem(at: home) }
+        // ccusage 20.1.3 reads `<root>/sessions`; `DSH_HOME` lists the roots.
+        try Self.write("{}", to: home.appending(path: ".dsh/sessions/p/s/session.jsonl"))
+        let archive = home.appending(path: "dsh-archive", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: archive, withIntermediateDirectories: true)
+
+        let inputs = CCUsageInputMonitor.inputs(
+            for: Self.invocation(environment: ["DSH_HOME": "~/.dsh,\(archive.path)"]),
+            additionalDirectories: [],
+            now: Self.now,
+            home: home
+        )
+        let directories = inputs.groups[.others]?.directories ?? []
+
+        #expect(directories.contains { $0.hasSuffix("/.dsh") })
+        #expect(directories.contains { $0.hasSuffix("/dsh-archive") })
+        #expect(inputs.groups[.codex]?.directories.contains { $0.contains("dsh") } == false)
+    }
+
     @Test("Cline's CLI home and editor extension stores are watched")
     func clineDirectoriesAreWatched() throws {
         let home = try Self.makeHome()
@@ -349,11 +371,50 @@ struct CCUsageInputMonitorTests {
         // Guards the extraction itself, so an empty scan cannot pass.
         #expect(found.contains("CODEX_HOME"))
         #expect(found.contains("CLAUDE_CONFIG_DIR"))
-        let uncovered = found.subtracting(CCUsageInputMonitor.recognizedEnvironmentVariables)
+        let recognized = CCUsageInputMonitor.recognizedEnvironmentVariables
+        let uncovered = found.subtracting(recognized)
+            .filter { !Self.isScanArtifact($0, of: recognized) }
         #expect(
             uncovered.isEmpty,
             "Map these ccusage inputs in CCUsageInputMonitor: \(uncovered.sorted())"
         )
+    }
+
+    @Test("Only fragments of a recognized name count as scan artifacts")
+    func scanArtifacts() {
+        let recognized: Set<String> = ["XDG_DATA_HOME", "XDG_CACHE_HOME", "CLAUDE_CONFIG_DIR"]
+        // ccusage 20.1.3, x86_64: the tail of a name loaded as an immediate.
+        #expect(Self.isScanArtifact("ATA_HOME", of: recognized))
+        #expect(Self.isScanArtifact("CHE_HOME", of: recognized))
+        // ccusage 20.1.3: `USERPROFILE`, `HOMEDRIVE` and a name packed together.
+        #expect(Self.isScanArtifact("USERPROFILEHOMEDRIVECLAUDE_CONFIG_DIR", of: recognized))
+        // A whole name is never an artifact, even one that ends a known name
+        // at a word boundary or carries its own prefix word.
+        #expect(!Self.isScanArtifact("DSH_HOME", of: recognized))
+        #expect(!Self.isScanArtifact("DATA_HOME", of: recognized))
+        #expect(!Self.isScanArtifact("CACHE_HOME", of: recognized))
+        #expect(!Self.isScanArtifact("MY_CLAUDE_CONFIG_DIR", of: recognized))
+        #expect(!Self.isScanArtifact("OTHER_CONFIG_DIR", of: recognized))
+    }
+
+    /// The byte scan cannot tell where a name starts. Two shapes are fragments
+    /// of a name that is already covered, not names of their own:
+    ///
+    /// - the tail of a recognized name cut in the middle of a word, which is
+    ///   how a compiler leaves a string it loads as immediates;
+    /// - a recognized name behind packed constants that hold no underscore,
+    ///   which the scan never treats as path variables.
+    private static func isScanArtifact(_ candidate: String, of recognized: Set<String>) -> Bool {
+        recognized.contains { name in
+            if name.count > candidate.count, name.hasSuffix(candidate) {
+                let cut = name.index(name.endIndex, offsetBy: -candidate.count)
+                return name[name.index(before: cut)] != "_"
+            }
+            if candidate.count > name.count, candidate.hasSuffix(name) {
+                return !candidate.dropLast(name.count).contains("_")
+            }
+            return false
+        }
     }
 
     /// Names such as `CODEX_HOME` or `GOOSE_PATH_ROOT`. Adjacent string

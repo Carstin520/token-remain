@@ -1,4 +1,5 @@
 import { existsSync, readdirSync } from "node:fs";
+import { readdir, stat } from "node:fs/promises";
 import http from "node:http";
 import https from "node:https";
 import { join } from "node:path";
@@ -359,17 +360,78 @@ function loopbackRequest({ scheme, port, csrfToken }, body) {
   });
 }
 
-async function antigravityProcesses() {
-  const script = "Get-CimInstance Win32_Process | Where-Object { $_.Name -like 'language_server*' -or $_.Name -like 'language-server*' } | ForEach-Object { \"$($_.ProcessId)`t$($_.CommandLine)\" }";
-  const output = await runExecutable("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", script], { timeoutMs: 10_000 });
-  return output.split(/\r?\n/).flatMap((line) => {
+// Antigravity 2.34+ no longer passes --csrf_token on the command line, so a
+// language server is listed with or without one.
+export function parseAntigravityLanguageServers(output) {
+  return String(output || "").split(/\r?\n/).flatMap((line) => {
     const [pidText, command = ""] = line.split("\t", 2);
     const lower = command.toLowerCase();
     if (!lower.includes("antigravity") || !lower.includes("language_server") && !lower.includes("language-server")) return [];
     const token = command.match(/--csrf_token(?:=|\s+)([^\s]+)/i)?.[1];
     const pid = Number(pidText);
-    return Number.isSafeInteger(pid) && pid > 0 && token ? [{ pid, csrfToken: token }] : [];
+    return Number.isSafeInteger(pid) && pid > 0 ? [{ pid, ...(token ? { csrfToken: token } : {}) }] : [];
   });
+}
+
+async function antigravityProcesses() {
+  const script = "Get-CimInstance Win32_Process | Where-Object { $_.Name -like 'language_server*' -or $_.Name -like 'language-server*' } | ForEach-Object { \"$($_.ProcessId)`t$($_.CommandLine)\" }";
+  const output = await runExecutable("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", script], { timeoutMs: 10_000 });
+  return parseAntigravityLanguageServers(output);
+}
+
+const ANTIGRAVITY_HUB_RECORD_BYTES = 64 * 1024;
+const ANTIGRAVITY_HUB_RECORD_LIMIT = 32;
+
+export function parseAntigravityHubRecord(object) {
+  if (!object || typeof object !== "object" || Array.isArray(object)) return undefined;
+  const port = (value) => Number.isInteger(value) && value > 0 && value < 65_536 ? value : undefined;
+  const csrfToken = typeof object.csrfToken === "string" ? object.csrfToken.trim() : "";
+  const httpsPort = port(object.httpsPort);
+  const httpPort = port(object.httpPort);
+  if (!Number.isSafeInteger(object.pid) || object.pid <= 0 || !csrfToken || !httpsPort && !httpPort) return undefined;
+  return { pid: object.pid, ...(httpsPort ? { httpsPort } : {}), ...(httpPort ? { httpPort } : {}), csrfToken };
+}
+
+// The language server writes hub_<httpPort>.json about itself and leaves the
+// records of exited servers behind. Read-only, newest first, bounded.
+export async function antigravityHubRecords(directory) {
+  let names;
+  try { names = await readdir(directory); } catch { return []; }
+  const files = [];
+  for (const name of names) {
+    if (!name.startsWith("hub_") || !name.endsWith(".json")) continue;
+    try {
+      const info = await stat(join(directory, name));
+      if (info.isFile() && info.size > 0 && info.size <= ANTIGRAVITY_HUB_RECORD_BYTES) files.push({ name, modified: info.mtimeMs });
+    } catch {}
+  }
+  const records = [];
+  for (const { name } of files.sort((left, right) => right.modified - left.modified).slice(0, ANTIGRAVITY_HUB_RECORD_LIMIT)) {
+    try {
+      const record = parseAntigravityHubRecord(await readSmallJSON(join(directory, name), ANTIGRAVITY_HUB_RECORD_BYTES));
+      if (record) records.push(record);
+    } catch {}
+  }
+  return records;
+}
+
+// A record applies only to the live process it names, on a port that process
+// really listens on, so a stale record or a recycled PID is never used
+// against another process's port.
+export function antigravityAttempts(server, records, ports) {
+  const attempts = [];
+  const add = (scheme, port, csrfToken) => {
+    if (!attempts.some((item) => item.scheme === scheme && item.port === port && item.csrfToken === csrfToken)) attempts.push({ scheme, port, csrfToken });
+  };
+  for (const record of records) {
+    if (record.pid !== server.pid) continue;
+    if (record.httpsPort && ports.includes(record.httpsPort)) add("https", record.httpsPort, record.csrfToken);
+    if (record.httpPort && ports.includes(record.httpPort)) add("http", record.httpPort, record.csrfToken);
+  }
+  if (server.csrfToken) {
+    for (const port of ports) for (const scheme of ["https", "http"]) add(scheme, port, server.csrfToken);
+  }
+  return attempts;
 }
 
 async function listeningPorts(pid) {
@@ -378,17 +440,18 @@ async function listeningPorts(pid) {
   return [...new Set(output.split(/\s+/).map(Number).filter((value) => Number.isInteger(value) && value > 0 && value < 65_536))];
 }
 
-export async function collectAntigravity({ now = Date.now() } = {}) {
-  for (const process of await antigravityProcesses().catch(() => [])) {
-    for (const port of await listeningPorts(process.pid).catch(() => [])) {
-      for (const scheme of ["https", "http"]) {
-        try {
-          const payload = await loopbackRequest({ scheme, port, csrfToken: process.csrfToken }, {
-            metadata: { ideName: "antigravity", extensionName: "antigravity", ideVersion: "unknown", locale: "en" },
-          });
-          return parseAntigravityUsage(payload, now);
-        } catch {}
-      }
+export async function collectAntigravity({ env = process.env, now = Date.now() } = {}) {
+  const servers = await antigravityProcesses().catch(() => []);
+  const records = servers.length ? await antigravityHubRecords(join(windowsHome(env), ".gemini", "antigravity", "daemon")) : [];
+  for (const server of servers) {
+    const ports = await listeningPorts(server.pid).catch(() => []);
+    for (const attempt of antigravityAttempts(server, records, ports)) {
+      try {
+        const payload = await loopbackRequest(attempt, {
+          metadata: { ideName: "antigravity", extensionName: "antigravity", ideVersion: "unknown", locale: "en" },
+        });
+        return parseAntigravityUsage(payload, now);
+      } catch {}
     }
   }
   throw new Error("Open Antigravity on this PC so TokenRemain can read its local quota service");
