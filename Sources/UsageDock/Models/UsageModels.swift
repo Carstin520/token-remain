@@ -1003,6 +1003,7 @@ enum LocalUsageSourceCatalog {
         .init(id: "antigravity", displayName: "Antigravity"),
         .init(id: "grok", displayName: "Grok Build CLI"),
         .init(id: "zcode", displayName: "ZCode"),
+        .init(id: "dsh", displayName: "DeepSeek Harness"),
         .init(id: "minimax", displayName: "MiniMax Code"),
         .init(id: "workbuddy", displayName: "WorkBuddy"),
         .init(id: "trae-agent", displayName: "Trae Agent")
