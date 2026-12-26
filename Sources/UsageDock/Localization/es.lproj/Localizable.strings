@@ -353,7 +353,6 @@
 "quota.official_title" = "Cuota oficial";
 "quota.provider_remaining" = "%1$@: %2$@ restante";
 "quota.reset_pending" = "A la espera de la hora oficial de reinicio";
-"risk.accessibility_summary" = "Evaluación de uso %1$@, %2$@";
 "risk.provider_remaining" = "%1$@: %2$@ restante";
 "secret.placeholder.deepseek" = "Pega tu API Key de DeepSeek (platform.deepseek.com → API Keys)";
 "secret.placeholder.kimi" = "Pega tu API Key de Kimi Code o el valor de la cookie kimi-auth";
@@ -1011,4 +1010,3 @@
 "quota.windows_subtitle" = "Todas las ventanas oficiales, la más urgente primero";
 "quota.windows_pace" = "Ritmo";
 "quota.windows_resets" = "Reinicio";
-"risk.headline.window_runout" = "%1$@ %2$@ podría agotarse en %3$@";

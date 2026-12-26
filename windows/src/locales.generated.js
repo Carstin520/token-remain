@@ -348,7 +348,6 @@ export default {
     "quota.official_title": "Official Quota",
     "quota.provider_remaining": "%1$@ %2$@ remaining",
     "quota.reset_pending": "Waiting for the official reset time",
-    "risk.accessibility_summary": "Usage assessment %1$@, %2$@",
     "risk.provider_remaining": "%1$@ %2$@ remaining",
     "secret.placeholder.deepseek": "Paste your DeepSeek API key (platform.deepseek.com → API Keys)",
     "secret.placeholder.kimi": "Paste your Kimi Code API key or kimi-auth cookie value",
@@ -986,8 +985,7 @@ export default {
     "quota.windows_title": "Quota Windows",
     "quota.windows_subtitle": "Every official window, most urgent first",
     "quota.windows_pace": "Pace",
-    "quota.windows_resets": "Resets",
-    "risk.headline.window_runout": "%1$@ %2$@ may run out in %3$@"
+    "quota.windows_resets": "Resets"
   },
   "zh-Hans": {
     "widget.local_usage": "今日本地统计",
@@ -1340,7 +1338,6 @@ export default {
     "quota.official_title": "官方额度",
     "quota.provider_remaining": "%1$@ 剩余 %2$@",
     "quota.reset_pending": "下次重置时间待官方提供",
-    "risk.accessibility_summary": "当前使用判断 %1$@，%2$@",
     "risk.provider_remaining": "%1$@ 剩余 %2$@",
     "secret.placeholder.deepseek": "粘贴 DeepSeek API Key(platform.deepseek.com → API Keys）",
     "secret.placeholder.kimi": "粘贴 Kimi Code API Key 或 kimi-auth Cookie 值",
@@ -1975,8 +1972,7 @@ export default {
     "quota.windows_title": "额度窗口",
     "quota.windows_subtitle": "全部官方窗口，最紧迫的在前",
     "quota.windows_pace": "节奏",
-    "quota.windows_resets": "重置",
-    "risk.headline.window_runout": "%1$@ %2$@窗口预计 %3$@ 后用尽"
+    "quota.windows_resets": "重置"
   },
   "zh-Hant": {
     "widget.local_usage": "今日本機統計",
@@ -2334,7 +2330,6 @@ export default {
     "quota.official_title": "官方額度",
     "quota.provider_remaining": "%1$@ 剩餘 %2$@",
     "quota.reset_pending": "下次重置時間待官方提供",
-    "risk.accessibility_summary": "目前使用判斷 %1$@，%2$@",
     "risk.provider_remaining": "%1$@ 剩餘 %2$@",
     "secret.placeholder.deepseek": "貼上 DeepSeek API Key（於 platform.deepseek.com → API Keys 產生）",
     "secret.placeholder.kimi": "貼上 Kimi Code API Key 或 kimi-auth Cookie 值",
@@ -2964,8 +2959,7 @@ export default {
     "quota.windows_title": "額度視窗",
     "quota.windows_subtitle": "所有官方視窗，最緊迫的在前",
     "quota.windows_pace": "節奏",
-    "quota.windows_resets": "重置",
-    "risk.headline.window_runout": "%1$@ %2$@ 視窗預計在 %3$@ 後用盡"
+    "quota.windows_resets": "重置"
   },
   "ja": {
     "widget.local_usage": "今日のローカル使用量",
@@ -3320,7 +3314,6 @@ export default {
     "quota.official_title": "公式クォータ",
     "quota.provider_remaining": "%1$@ 残り %2$@",
     "quota.reset_pending": "次回リセット時刻は公式の提供待ち",
-    "risk.accessibility_summary": "現在の使用判定は%1$@、%2$@",
     "risk.provider_remaining": "%1$@ 残り %2$@",
     "secret.placeholder.deepseek": "DeepSeek APIキーを貼り付け(platform.deepseek.com → API Keys)",
     "secret.placeholder.kimi": "Kimi Code APIキーまたは kimi-auth Cookie の値を貼り付け",
@@ -3953,8 +3946,7 @@ export default {
     "quota.windows_title": "上限ウィンドウ",
     "quota.windows_subtitle": "すべての公式ウィンドウ（緊急度順）",
     "quota.windows_pace": "ペース",
-    "quota.windows_resets": "リセット",
-    "risk.headline.window_runout": "%1$@ の %2$@ ウィンドウは %3$@ 後に尽きる見込み"
+    "quota.windows_resets": "リセット"
   },
   "ko": {
     "widget.local_usage": "오늘의 로컬 사용량",
@@ -4309,7 +4301,6 @@ export default {
     "quota.official_title": "공식 할당량",
     "quota.provider_remaining": "%1$@ %2$@ 남음",
     "quota.reset_pending": "다음 재설정 시간은 공식 제공 대기 중",
-    "risk.accessibility_summary": "현재 사용 판단 %1$@, %2$@",
     "risk.provider_remaining": "%1$@ %2$@ 남음",
     "secret.placeholder.deepseek": "DeepSeek API Key 붙여넣기 (platform.deepseek.com → API Keys)",
     "secret.placeholder.kimi": "Kimi Code API Key 또는 kimi-auth Cookie 값 붙여넣기",
@@ -4942,8 +4933,7 @@ export default {
     "quota.windows_title": "할당량 창",
     "quota.windows_subtitle": "모든 공식 창, 가장 급한 순",
     "quota.windows_pace": "페이스",
-    "quota.windows_resets": "재설정",
-    "risk.headline.window_runout": "%1$@ %2$@ 창은 %3$@ 후 소진될 수 있음"
+    "quota.windows_resets": "재설정"
   },
   "es": {
     "widget.local_usage": "Uso local de hoy",
@@ -5298,7 +5288,6 @@ export default {
     "quota.official_title": "Cuota oficial",
     "quota.provider_remaining": "%1$@: %2$@ restante",
     "quota.reset_pending": "A la espera de la hora oficial de reinicio",
-    "risk.accessibility_summary": "Evaluación de uso %1$@, %2$@",
     "risk.provider_remaining": "%1$@: %2$@ restante",
     "secret.placeholder.deepseek": "Pega tu API Key de DeepSeek (platform.deepseek.com → API Keys)",
     "secret.placeholder.kimi": "Pega tu API Key de Kimi Code o el valor de la cookie kimi-auth",
@@ -5931,8 +5920,7 @@ export default {
     "quota.windows_title": "Ventanas de cuota",
     "quota.windows_subtitle": "Todas las ventanas oficiales, la más urgente primero",
     "quota.windows_pace": "Ritmo",
-    "quota.windows_resets": "Reinicio",
-    "risk.headline.window_runout": "%1$@ %2$@ podría agotarse en %3$@"
+    "quota.windows_resets": "Reinicio"
   },
   "de": {
     "widget.local_usage": "Heutige lokale Nutzung",
@@ -6287,7 +6275,6 @@ export default {
     "quota.official_title": "Offizielles Kontingent",
     "quota.provider_remaining": "%1$@: %2$@ verbleibend",
     "quota.reset_pending": "Zurücksetzungszeit noch nicht offiziell verfügbar",
-    "risk.accessibility_summary": "Aktuelle Nutzungsbewertung %1$@, %2$@",
     "risk.provider_remaining": "%1$@: %2$@ verbleibend",
     "secret.placeholder.deepseek": "DeepSeek API Key einfügen (platform.deepseek.com → API Keys)",
     "secret.placeholder.kimi": "Kimi Code API Key oder kimi-auth-Cookie-Wert einfügen",
@@ -6920,7 +6907,6 @@ export default {
     "quota.windows_title": "Kontingentfenster",
     "quota.windows_subtitle": "Alle offiziellen Fenster, dringendstes zuerst",
     "quota.windows_pace": "Tempo",
-    "quota.windows_resets": "Zurücksetzung",
-    "risk.headline.window_runout": "%1$@ %2$@ könnte in %3$@ aufgebraucht sein"
+    "quota.windows_resets": "Zurücksetzung"
   }
 };

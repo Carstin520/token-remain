@@ -353,7 +353,6 @@
 "quota.official_title" = "Offizielles Kontingent";
 "quota.provider_remaining" = "%1$@: %2$@ verbleibend";
 "quota.reset_pending" = "Zurücksetzungszeit noch nicht offiziell verfügbar";
-"risk.accessibility_summary" = "Aktuelle Nutzungsbewertung %1$@, %2$@";
 "risk.provider_remaining" = "%1$@: %2$@ verbleibend";
 "secret.placeholder.deepseek" = "DeepSeek API Key einfügen (platform.deepseek.com → API Keys)";
 "secret.placeholder.kimi" = "Kimi Code API Key oder kimi-auth-Cookie-Wert einfügen";
@@ -1011,4 +1010,3 @@
 "quota.windows_subtitle" = "Alle offiziellen Fenster, dringendstes zuerst";
 "quota.windows_pace" = "Tempo";
 "quota.windows_resets" = "Zurücksetzung";
-"risk.headline.window_runout" = "%1$@ %2$@ könnte in %3$@ aufgebraucht sein";

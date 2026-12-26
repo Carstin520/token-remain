@@ -357,7 +357,6 @@
 "quota.official_title" = "官方額度";
 "quota.provider_remaining" = "%1$@ 剩餘 %2$@";
 "quota.reset_pending" = "下次重置時間待官方提供";
-"risk.accessibility_summary" = "目前使用判斷 %1$@，%2$@";
 "risk.provider_remaining" = "%1$@ 剩餘 %2$@";
 "secret.placeholder.deepseek" = "貼上 DeepSeek API Key（於 platform.deepseek.com → API Keys 產生）";
 "secret.placeholder.kimi" = "貼上 Kimi Code API Key 或 kimi-auth Cookie 值";
@@ -1011,4 +1010,3 @@
 "quota.windows_subtitle" = "所有官方視窗，最緊迫的在前";
 "quota.windows_pace" = "節奏";
 "quota.windows_resets" = "重置";
-"risk.headline.window_runout" = "%1$@ %2$@ 視窗預計在 %3$@ 後用盡";

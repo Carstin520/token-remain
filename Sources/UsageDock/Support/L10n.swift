@@ -497,7 +497,6 @@ enum L10n {
         "quota.official_title": "官方额度",
         "quota.provider_remaining": "%1$@ 剩余 %2$@",
         "quota.reset_pending": "下次重置时间待官方提供",
-        "risk.accessibility_summary": "当前使用判断 %1$@，%2$@",
         "risk.provider_remaining": "%1$@ 剩余 %2$@",
         "secret.placeholder.deepseek": "粘贴 DeepSeek API Key(platform.deepseek.com → API Keys）",
         "secret.placeholder.kimi": "粘贴 Kimi Code API Key 或 kimi-auth Cookie 值",

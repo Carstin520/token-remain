@@ -353,7 +353,6 @@
 "quota.official_title" = "공식 할당량";
 "quota.provider_remaining" = "%1$@ %2$@ 남음";
 "quota.reset_pending" = "다음 재설정 시간은 공식 제공 대기 중";
-"risk.accessibility_summary" = "현재 사용 판단 %1$@, %2$@";
 "risk.provider_remaining" = "%1$@ %2$@ 남음";
 "secret.placeholder.deepseek" = "DeepSeek API Key 붙여넣기 (platform.deepseek.com → API Keys)";
 "secret.placeholder.kimi" = "Kimi Code API Key 또는 kimi-auth Cookie 값 붙여넣기";
@@ -1011,4 +1010,3 @@
 "quota.windows_subtitle" = "모든 공식 창, 가장 급한 순";
 "quota.windows_pace" = "페이스";
 "quota.windows_resets" = "재설정";
-"risk.headline.window_runout" = "%1$@ %2$@ 창은 %3$@ 후 소진될 수 있음";

@@ -353,7 +353,6 @@
 "quota.official_title" = "公式クォータ";
 "quota.provider_remaining" = "%1$@ 残り %2$@";
 "quota.reset_pending" = "次回リセット時刻は公式の提供待ち";
-"risk.accessibility_summary" = "現在の使用判定は%1$@、%2$@";
 "risk.provider_remaining" = "%1$@ 残り %2$@";
 "secret.placeholder.deepseek" = "DeepSeek APIキーを貼り付け(platform.deepseek.com → API Keys)";
 "secret.placeholder.kimi" = "Kimi Code APIキーまたは kimi-auth Cookie の値を貼り付け";
@@ -1011,4 +1010,3 @@
 "quota.windows_subtitle" = "すべての公式ウィンドウ（緊急度順）";
 "quota.windows_pace" = "ペース";
 "quota.windows_resets" = "リセット";
-"risk.headline.window_runout" = "%1$@ の %2$@ ウィンドウは %3$@ 後に尽きる見込み";

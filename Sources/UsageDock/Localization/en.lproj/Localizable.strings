@@ -349,7 +349,6 @@
 "quota.official_title" = "Official Quota";
 "quota.provider_remaining" = "%1$@ %2$@ remaining";
 "quota.reset_pending" = "Waiting for the official reset time";
-"risk.accessibility_summary" = "Usage assessment %1$@, %2$@";
 "risk.provider_remaining" = "%1$@ %2$@ remaining";
 "secret.placeholder.deepseek" = "Paste your DeepSeek API key (platform.deepseek.com → API Keys)";
 "secret.placeholder.kimi" = "Paste your Kimi Code API key or kimi-auth cookie value";
@@ -1011,4 +1010,3 @@
 "quota.windows_subtitle" = "Every official window, most urgent first";
 "quota.windows_pace" = "Pace";
 "quota.windows_resets" = "Resets";
-"risk.headline.window_runout" = "%1$@ %2$@ may run out in %3$@";

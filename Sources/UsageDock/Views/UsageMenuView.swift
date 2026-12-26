@@ -1,8 +1,8 @@
 import AppKit
 import SwiftUI
 
-/// The menu-bar popover is a compact, user-arrangeable widget stack. The risk
-/// summary stays fixed while every content card can be reordered or hidden.
+/// The menu-bar popover is a compact, user-arrangeable widget stack:
+/// every content card can be reordered or hidden.
 struct UsageMenuView: View {
     private static let reorderCoordinateSpace = "tokenremain.popover.direct-reorder"
 
@@ -59,9 +59,8 @@ struct UsageMenuView: View {
             .nonEmpty
     }
 
-    /// Exactly the user's own order. Cards are never moved for risk: the
-    /// risk strip above names the window at risk, and a drag must land where
-    /// the user drops it.
+    /// Exactly the user's own order. Cards are never moved for risk: a drag
+    /// must land where the user drops it.
     private var visibleWidgets: [PopoverWidget] {
         layout.visibleWidgets.filter(isTracked)
     }
@@ -71,8 +70,6 @@ struct UsageMenuView: View {
             UsageDockGlassGroup(spacing: 12) {
                 VStack(alignment: .leading, spacing: 12) {
                     header
-
-                    RiskStrip(insights: insights)
 
                     ForEach(visibleWidgets) { widget in
                         widgetView(widget)
