@@ -357,7 +357,6 @@
 "quota.official_title" = "官方額度";
 "quota.provider_remaining" = "%1$@ 剩餘 %2$@";
 "quota.reset_pending" = "下次重置時間待官方提供";
-"risk.accessibility_summary" = "目前使用判斷 %1$@，%2$@";
 "risk.provider_remaining" = "%1$@ 剩餘 %2$@";
 "secret.placeholder.deepseek" = "貼上 DeepSeek API Key（於 platform.deepseek.com → API Keys 產生）";
 "secret.placeholder.kimi" = "貼上 Kimi Code API Key 或 kimi-auth Cookie 值";
@@ -413,10 +412,10 @@
 "service.devin.token_rejected" = "Devin 拒絕了目前的憑證（HTTP %1$d）；重新登入 Devin 後即可恢復";
 "service.grok.not_logged_in" = "未偵測到 Grok CLI 登入；執行一次 grok 並登入後即自動接入";
 "service.grok.stale_login" = "Grok 長時間未使用，登入憑證已過期；執行一次 grok 即可恢復額度更新";
-"service.grok_bot.not_logged_in" = "Grok Bot 用量透過 Cursor 本機登入狀態讀取；請在 Cursor 中登入與 Grok Bot 相同的帳戶";
+"service.grok_bot.not_logged_in" = "未偵測到 Grok Bot 登入；開啟 Grok Bot 並登入後即自動接入";
 "service.grok_bot.no_weekly_allowance" = "目前 Cursor 帳戶沒有 Grok Bot 週額度";
 "service.grok_bot.pooled_allowance" = "目前帳戶使用團隊共用額度池，Grok Bot 不提供週百分比";
-"service.grok_bot.cursor_login_authorization" = "Grok Bot 用量透過 Cursor 本機登入狀態讀取，而 Cursor 已加密儲存登入憑證。點「授權唯讀存取」，並在系統彈窗中選擇「永遠允許」，即可恢復額度重新整理";
+"service.grok_bot.cursor_login_authorization" = "Grok Bot 已加密儲存登入憑證。點「授權唯讀存取」，並在系統彈窗中選擇「永遠允許」，即可讀取額度";
 "service.kiro.not_installed" = "未偵測到 kiro-cli；安裝 Kiro CLI 並登入後即自動接入";
 "service.opencode.no_usage" = "這台 Mac 尚無 OpenCode Go 用量紀錄；使用一次 OpenCode 後就會出現";
 "service.opencode.not_installed" = "未偵測到 OpenCode；安裝並登入 OpenCode Go 後即自動接入";
@@ -454,7 +453,7 @@
 "settings.menubar_fable_hint" = "開啟後，Claude 的選單列額度組件會顯示 Fable 每週額度。";
 "settings.menubar_codex_spark" = "在選單列 Codex 組件顯示 GPT-5.3-Codex-Spark";
 "settings.menubar_codex_spark_hint" = "開啟後，Codex 的選單列額度組件會顯示此模型的獨立每週額度。";
-"settings.menubar_hint" = "勾選要常駐選單列文字的 App；建議不超過 3 項以免過寬。全部關閉時會顯示「TR」。";
+"settings.menubar_hint" = "勾選要常駐選單列文字的 App；按住左側把手拖曳可調整順序。建議不超過 3 項以免過寬。全部關閉時會顯示「TR」。";
 "settings.menubar_mode_compact" = "精簡";
 "settings.menubar_mode_compact_description" = "只顯示每個已勾選 App 的圖示；百分比仍可在提示中查看。";
 "settings.menubar_mode_full" = "完整";
@@ -1011,4 +1010,3 @@
 "quota.windows_subtitle" = "所有官方視窗，最緊迫的在前";
 "quota.windows_pace" = "節奏";
 "quota.windows_resets" = "重置";
-"risk.headline.window_runout" = "%1$@ %2$@ 視窗預計在 %3$@ 後用盡";

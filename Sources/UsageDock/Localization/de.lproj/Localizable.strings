@@ -353,7 +353,6 @@
 "quota.official_title" = "Offizielles Kontingent";
 "quota.provider_remaining" = "%1$@: %2$@ verbleibend";
 "quota.reset_pending" = "Zurücksetzungszeit noch nicht offiziell verfügbar";
-"risk.accessibility_summary" = "Aktuelle Nutzungsbewertung %1$@, %2$@";
 "risk.provider_remaining" = "%1$@: %2$@ verbleibend";
 "secret.placeholder.deepseek" = "DeepSeek API Key einfügen (platform.deepseek.com → API Keys)";
 "secret.placeholder.kimi" = "Kimi Code API Key oder kimi-auth-Cookie-Wert einfügen";
@@ -409,10 +408,10 @@
 "service.devin.token_rejected" = "Devin hat die aktuellen Anmeldedaten abgelehnt (HTTP %1$d); erneut bei Devin anmelden";
 "service.grok.not_logged_in" = "Keine Grok-CLI-Anmeldung erkannt; grok einmal ausführen und anmelden – Verbindung erfolgt automatisch";
 "service.grok.stale_login" = "Grok wurde lange nicht genutzt und die Anmeldedaten sind abgelaufen; grok einmal ausführen, um die Kontingent-Aktualisierung fortzusetzen";
-"service.grok_bot.not_logged_in" = "Die Grok-Bot-Nutzung wird über die Cursor-Anmeldung gelesen; in Cursor mit demselben Konto wie in Grok Bot anmelden";
+"service.grok_bot.not_logged_in" = "Keine Grok-Bot-Anmeldung erkannt; Grok Bot öffnen und anmelden – Verbindung erfolgt automatisch";
 "service.grok_bot.no_weekly_allowance" = "Dieses Cursor-Konto hat kein wöchentliches Grok-Bot-Kontingent";
 "service.grok_bot.pooled_allowance" = "Dieses Konto nutzt ein gemeinsames Team-Kontingent, das Grok Bot nicht als Wochenprozentsatz ausweist";
-"service.grok_bot.cursor_login_authorization" = "Die Grok-Bot-Nutzung wird über die Cursor-Anmeldung gelesen, die Cursor jetzt verschlüsselt. Klicke auf Lesezugriff erlauben und wähle in der macOS-Abfrage Immer erlauben, um die Kontingentaktualisierung fortzusetzen";
+"service.grok_bot.cursor_login_authorization" = "Grok Bot verschlüsselt die gespeicherte Anmeldung. Klicke auf Lesezugriff erlauben und wähle in der macOS-Abfrage Immer erlauben, um dein Kontingent zu lesen";
 "service.kiro.not_installed" = "kiro-cli nicht erkannt; Kiro CLI installieren und anmelden – Verbindung erfolgt automatisch";
 "service.opencode.no_usage" = "Noch keine OpenCode-Go-Nutzung auf diesem Mac; erscheint nach der ersten OpenCode-Nutzung";
 "service.opencode.not_installed" = "OpenCode nicht erkannt; OpenCode Go installieren und anmelden – Verbindung erfolgt automatisch";
@@ -450,7 +449,7 @@
 "settings.menubar_fable_hint" = "Zeigt das wöchentliche Fable-Limit im Claude-Kontingent-Widget der Menüleiste.";
 "settings.menubar_codex_spark" = "GPT-5.3-Codex-Spark im Codex-Menüleisten-Widget anzeigen";
 "settings.menubar_codex_spark_hint" = "Zeigt das modellspezifische Wochenlimit im Codex-Kontingent-Widget der Menüleiste.";
-"settings.menubar_hint" = "Apps auswählen, deren Text dauerhaft in der Menüleiste steht; am besten höchstens 3, damit sie schmal bleibt. Sind alle deaktiviert, wird „TR“ angezeigt.";
+"settings.menubar_hint" = "Apps auswählen, deren Text dauerhaft in der Menüleiste steht; zum Umsortieren den Griff links gedrückt halten und ziehen. Am besten höchstens 3, damit sie schmal bleibt. Sind alle deaktiviert, wird „TR“ angezeigt.";
 "settings.menubar_mode_compact" = "Kompakt";
 "settings.menubar_mode_compact_description" = "Alle ausgewählten Apps nur als Symbol anzeigen; Prozente bleiben im Tooltip.";
 "settings.menubar_mode_full" = "Vollständig";
@@ -1011,4 +1010,3 @@
 "quota.windows_subtitle" = "Alle offiziellen Fenster, dringendstes zuerst";
 "quota.windows_pace" = "Tempo";
 "quota.windows_resets" = "Zurücksetzung";
-"risk.headline.window_runout" = "%1$@ %2$@ könnte in %3$@ aufgebraucht sein";

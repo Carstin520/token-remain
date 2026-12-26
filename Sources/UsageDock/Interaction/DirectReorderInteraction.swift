@@ -687,6 +687,7 @@ private struct DirectReorderModifier<Item: Hashable>: ViewModifier {
     let coordinateSpace: String
     let interaction: DirectReorderInteraction<Item>
     let layout: DirectReorderLayout
+    let cornerRadius: CGFloat
     let move: (Item, Item) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -699,7 +700,7 @@ private struct DirectReorderModifier<Item: Hashable>: ViewModifier {
                 // A single static outline acknowledges the completed hold.
                 // It intentionally does not flash, scale, lift, or animate.
                 .overlay {
-                    RoundedRectangle(cornerRadius: 13, style: .continuous)
+                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                         .strokeBorder(
                             DashboardTheme.violet.opacity(isSelected ? 0.72 : 0),
                             lineWidth: 1
@@ -789,6 +790,7 @@ extension View {
         coordinateSpace: String,
         interaction: DirectReorderInteraction<Item>,
         layout: DirectReorderLayout,
+        cornerRadius: CGFloat = 13,
         move: @escaping (Item, Item) -> Void
     ) -> some View {
         modifier(DirectReorderModifier(
@@ -797,6 +799,7 @@ extension View {
             coordinateSpace: coordinateSpace,
             interaction: interaction,
             layout: layout,
+            cornerRadius: cornerRadius,
             move: move
         ))
     }

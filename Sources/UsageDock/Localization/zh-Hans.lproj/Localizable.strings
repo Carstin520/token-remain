@@ -352,7 +352,6 @@
 "quota.official_title" = "官方额度";
 "quota.provider_remaining" = "%1$@ 剩余 %2$@";
 "quota.reset_pending" = "下次重置时间待官方提供";
-"risk.accessibility_summary" = "当前使用判断 %1$@，%2$@";
 "risk.provider_remaining" = "%1$@ 剩余 %2$@";
 "secret.placeholder.deepseek" = "粘贴 DeepSeek API Key(platform.deepseek.com → API Keys）";
 "secret.placeholder.kimi" = "粘贴 Kimi Code API Key 或 kimi-auth Cookie 值";
@@ -413,10 +412,10 @@
 "service.devin.token_rejected" = "Devin 拒绝了当前凭证（HTTP %1$d）；重新登录 Devin 后恢复";
 "service.grok.not_logged_in" = "未检测到 Grok CLI 登录；运行一次 grok 并登录后自动接入";
 "service.grok.stale_login" = "Grok 长时间未使用，登录凭证已过期；运行一次 grok 即可恢复额度刷新";
-"service.grok_bot.not_logged_in" = "Grok Bot 用量通过 Cursor 本机登录态读取；请在 Cursor 中登录与 Grok Bot 相同的账户";
+"service.grok_bot.not_logged_in" = "未检测到 Grok Bot 登录；打开 Grok Bot 并登录后自动接入";
 "service.grok_bot.no_weekly_allowance" = "当前 Cursor 账户没有 Grok Bot 周额度";
 "service.grok_bot.pooled_allowance" = "当前账户使用团队共享额度池，Grok Bot 不提供周百分比";
-"service.grok_bot.cursor_login_authorization" = "Grok Bot 用量通过 Cursor 本机登录态读取，而 Cursor 已加密保存登录凭证。点「授权只读访问」，并在系统弹窗中选择「始终允许」，即可恢复额度刷新";
+"service.grok_bot.cursor_login_authorization" = "Grok Bot 已加密保存登录凭证。点「授权只读访问」，并在系统弹窗中选择「始终允许」，即可读取额度";
 "service.kiro.not_installed" = "未检测到 kiro-cli；安装 Kiro CLI 并登录后自动接入";
 "service.opencode.no_usage" = "本机还没有 OpenCode Go 用量记录；用一次 OpenCode 后出现";
 "service.opencode.not_installed" = "未检测到 OpenCode；安装并登录 OpenCode Go 后自动接入";
@@ -454,7 +453,7 @@
 "settings.menubar_fable_hint" = "开启后，Claude 的菜单栏额度组件会显示 Fable 周额度。";
 "settings.menubar_codex_spark" = "在菜单栏 Codex 组件显示 GPT-5.3-Codex-Spark";
 "settings.menubar_codex_spark_hint" = "开启后，Codex 的菜单栏额度组件会显示该模型的独立周额度。";
-"settings.menubar_hint" = "勾选要常驻菜单栏文字的应用；建议不超过 3 项以免过宽。全部关闭时显示 “TR”。";
+"settings.menubar_hint" = "勾选要常驻菜单栏文字的应用；按住左侧手柄拖动可调整顺序。建议不超过 3 项以免过宽。全部关闭时显示 “TR”。";
 "settings.menubar_mode_compact" = "紧凑";
 "settings.menubar_mode_compact_description" = "只显示每个已勾选应用的图标；百分比仍可在提示中查看。";
 "settings.menubar_mode_full" = "完整";
@@ -1011,4 +1010,3 @@
 "quota.windows_subtitle" = "全部官方窗口，最紧迫的在前";
 "quota.windows_pace" = "节奏";
 "quota.windows_resets" = "重置";
-"risk.headline.window_runout" = "%1$@ %2$@窗口预计 %3$@ 后用尽";

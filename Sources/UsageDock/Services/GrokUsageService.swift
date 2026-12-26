@@ -2,9 +2,10 @@ import Foundation
 import OSLog
 
 /// Grok(xAI)共享额度池直查。参考 OpenUsage(MIT)的 Grok provider,
-/// 坚持只读:读取 Grok CLI 已有的凭证(`~/.grok/auth.json`),调用 CLI
-/// 自己也在用的 billing 接口;**绝不代刷 refresh token**。token 过期时
-/// 抛 `staleLogin`,提示用户运行一次 `grok` 恢复。
+/// 读取 Grok CLI 已有的凭证(`~/.grok/auth.json`),调用 CLI 自己也在用的
+/// billing 接口。access token 只有几小时寿命,过期时运行一次官方命令
+/// `grok models`,由 CLI 自己续期并写回;本应用不碰 refresh token。续期不成
+/// 才抛 `staleLogin`。
 struct GrokUsageService {
     enum ServiceError: LocalizedError, Sendable {
         case notLoggedIn
@@ -30,20 +31,45 @@ struct GrokUsageService {
     private static let settingsURL = URL(string: "https://cli-chat-proxy.grok.com/v1/settings")!
     private static let logger = Logger(subsystem: "com.jamesli.usagedock", category: "GrokUsage")
 
+    /// 实测不到 1 秒;CLI 自己等凭证锁最长 25 秒,这里略高于它,避免中途打断写回。
+    static let renewalTimeout: TimeInterval = 30
+
+    var loadAuth: @Sendable () -> GrokAuthReader.Auth? = { GrokAuthReader().load() }
+    var renewLogin: @Sendable () async throws -> Void = {
+        guard let grok = ProviderCLIExecutableResolver.resolve(named: "grok") else { return }
+        _ = try await ProviderCLIExecutableResolver.run(
+            grok, arguments: ["models"], timeout: Self.renewalTimeout
+        )
+    }
+
+    /// 本机 CLI 登录,必要时先让 CLI 续期。
+    func currentAuth(now: Date) async throws -> GrokAuthReader.Auth {
+        guard let auth = loadAuth() else { throw ServiceError.notLoggedIn }
+        guard let expiry = auth.expiry, expiry <= now else { return auth }
+        do {
+            try await renewLogin()
+        } catch {
+            Self.logger.error("Grok CLI login renewal failed: \(error.localizedDescription, privacy: .public)")
+        }
+        try Task.checkCancellation()
+        guard let renewed = loadAuth(), renewed.expiry.map({ $0 > now }) ?? true else {
+            throw ServiceError.staleLogin
+        }
+        Self.logger.info("Grok login renewed by the Grok CLI")
+        return renewed
+    }
+
     func fetch(now: Date = .now) async throws -> ProviderQuota {
         try await fetch(token: nil, now: now)
     }
 
     func fetch(token routedToken: String?, now: Date = .now) async throws -> ProviderQuota {
         let cleaned = routedToken?.trimmingCharacters(in: .whitespacesAndNewlines)
-        let auth: GrokAuthReader.Auth?
+        let auth: GrokAuthReader.Auth
         if let cleaned, !cleaned.isEmpty {
             auth = GrokAuthReader.Auth(token: cleaned, expiry: JWT.expiry(cleaned))
         } else {
-            auth = GrokAuthReader().load()
-        }
-        guard let auth else {
-            throw ServiceError.notLoggedIn
+            auth = try await currentAuth(now: now)
         }
         if let expiry = auth.expiry, expiry <= now {
             throw ServiceError.staleLogin
@@ -223,7 +249,7 @@ struct GrokAuthReader {
             }
             return nil
         }
-        let formatter = ISO8601DateFormatter()
-        return formatter.date(from: text)
+        // CLI 写的是微秒精度,Foundation 的解析器只认毫秒。
+        return GrokBotUsageParser.timestamp(text)
     }
 }

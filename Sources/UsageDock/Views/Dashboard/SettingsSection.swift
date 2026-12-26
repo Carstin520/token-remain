@@ -3,47 +3,80 @@ import SwiftUI
 
 /// 会自动换行排列的 provider 开关胶囊(菜单栏自选用):点亮即上菜单栏。
 private struct FlowToggleRow: View {
+    private static let spacing: CGFloat = 8
+    private static let cornerRadius: CGFloat = 9
+    private static let reorderCoordinateSpace = "tokenremain.settings.menubar-reorder"
+
     let providers: [ProviderQuota.Provider]
     let isOn: (ProviderQuota.Provider) -> Bool
     let toggle: (ProviderQuota.Provider) -> Void
+    let move: (ProviderQuota.Provider, ProviderQuota.Provider) -> Void
 
-    private let columns = [GridItem(.adaptive(minimum: 148, maximum: 220), spacing: 8)]
+    @State private var reorderInteraction = DirectReorderInteraction<ProviderQuota.Provider>()
 
     var body: some View {
-        LazyVGrid(columns: columns, alignment: .leading, spacing: 8) {
+        QuotaGridLayout(minimumColumnWidth: 148, maximumColumnWidth: 220, spacing: Self.spacing) {
             ForEach(providers, id: \.self) { provider in
-                let active = isOn(provider)
-                Button {
-                    toggle(provider)
-                } label: {
-                    HStack(spacing: 6) {
-                        BrandIcon(provider: provider)
-                            .foregroundStyle(DashboardTheme.text)
-                            .frame(width: 14, height: 14)
-                        Text(provider.displayName)
-                            .font(.system(size: 12, weight: .medium))
-                            .foregroundStyle(DashboardTheme.text)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.86)
-                            .layoutPriority(1)
-                        Spacer(minLength: 2)
-                        Image(systemName: active ? "checkmark.circle.fill" : "circle")
-                            .font(.system(size: 12))
-                            .foregroundStyle(active ? DashboardTheme.success : DashboardTheme.mutedText)
-                    }
-                    .padding(.horizontal, 9)
-                    .padding(.vertical, 6)
-                    .background(
-                        RoundedRectangle(cornerRadius: 9, style: .continuous)
-                            .fill(active ? DashboardSurface.surface3 : DashboardSurface.surface2)
+                tile(for: provider)
+                    .directReorder(
+                        item: provider,
+                        candidates: providers,
+                        coordinateSpace: Self.reorderCoordinateSpace,
+                        interaction: reorderInteraction,
+                        layout: .grid(spacing: Self.spacing),
+                        cornerRadius: Self.cornerRadius,
+                        move: move
                     )
-                    .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(provider.displayName)
-                .accessibilityValue(active ? L10n.text("settings.menubar_shown") : L10n.text("settings.menubar_hidden"))
+                    .zIndex(reorderInteraction.isDragging(provider) ? 10_000 : 0)
             }
         }
+        .coordinateSpace(name: Self.reorderCoordinateSpace)
+    }
+
+    private func tile(for provider: ProviderQuota.Provider) -> some View {
+        let active = isOn(provider)
+        return HStack(spacing: 0) {
+            // The grip sits outside the button, so a drag never toggles the app.
+            Image(systemName: "line.3.horizontal")
+                .font(.system(size: 10, weight: .medium))
+                .foregroundStyle(DashboardTheme.mutedText)
+                .padding(.leading, 9)
+                .padding(.trailing, 6)
+                .frame(maxHeight: .infinity)
+                .directReorderHandle()
+                .accessibilityHidden(true)
+
+            Button {
+                toggle(provider)
+            } label: {
+                HStack(spacing: 6) {
+                    BrandIcon(provider: provider)
+                        .foregroundStyle(DashboardTheme.text)
+                        .frame(width: 14, height: 14)
+                    Text(provider.displayName)
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(DashboardTheme.text)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.86)
+                        .layoutPriority(1)
+                    Spacer(minLength: 2)
+                    Image(systemName: active ? "checkmark.circle.fill" : "circle")
+                        .font(.system(size: 12))
+                        .foregroundStyle(active ? DashboardTheme.success : DashboardTheme.mutedText)
+                }
+                .padding(.trailing, 9)
+                .padding(.vertical, 6)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(provider.displayName)
+            .accessibilityValue(active ? L10n.text("settings.menubar_shown") : L10n.text("settings.menubar_hidden"))
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .background(
+            RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
+                .fill(active ? DashboardSurface.surface3 : DashboardSurface.surface2)
+        )
     }
 }
 
@@ -522,9 +555,10 @@ struct SettingsSection: View {
                         subtitle: L10n.text("settings.menubar_hint")
                     )
                     FlowToggleRow(
-                        providers: tracked.enabledOrdered,
+                        providers: preferences.menuBarOrder.filter(tracked.isEnabled),
                         isOn: { preferences.isInMenuBar($0) },
-                        toggle: { preferences.toggleMenuBar($0) }
+                        toggle: { preferences.toggleMenuBar($0) },
+                        move: { preferences.moveMenuBar($0, to: $1) }
                     )
 
                     if tracked.isEnabled(.cursor) {

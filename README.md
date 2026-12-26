@@ -44,7 +44,7 @@ Credentials never leave your machine: read-only, never refreshed, never uploaded
 - **Pace prediction**: real window progress decides whether your current pace lasts until reset, with an ETA when it won't.
 - **Clean rows**: each bar names only its pool and window length ("5 hours", "Fable · 7 days"). Where the numbers come from (for example Claude Web) appears once, in the Dashboard's small print.
 - **Multiple accounts**: each account of the same tool gets its own rows; when an app has several, the non-default ones are named in small print above their rows. The Account Management page toggles monitoring per app, enables or pauses accounts, renames them and updates credentials.
-- **Wherever you look**: menu bar capsules, a floating window across Spaces, two meters on the Dock icon (you pick the apps), and a Liquid Glass panel on macOS 26 whose height follows the cards you expand. Reorder the panel's cards however you like.
+- **Wherever you look**: menu bar capsules, a floating window across Spaces, two meters on the Dock icon (you pick the apps), and a Liquid Glass panel on macOS 26 whose height follows the cards you expand. Reorder the menu bar icons and the panel's cards however you like.
 
 ### 📊 Usage — where the tokens go, and what you pay
 
@@ -113,7 +113,7 @@ The iPhone app is in [public TestFlight beta](https://testflight.apple.com/join/
 | <img src="site/assets/providers/codex-glyph.svg" width="16" alt="" /> **Codex** | 🟢 | 5-hour / 7-day windows and reset cards; custom `base_url` attributed to its real API |
 | <img src="site/assets/providers/cursor.svg" width="16" alt="" /> **Cursor** | 🟢 | Monthly billing-cycle quota, with Cursor and other models as separate pools |
 | <img src="site/assets/providers/grok.svg" width="16" alt="" /> **Grok** (xAI) | 🟢 | Weekly pool remaining |
-| <img src="site/assets/providers/grok-bot.png" width="16" alt="" /> **Grok Bot** | 🟢 | Weekly allowance, read through the local Cursor sign-in (use the same Cursor account as Grok Bot) |
+| <img src="site/assets/providers/grok-bot.png" width="16" alt="" /> **Grok Bot** | 🟢 | Weekly allowance, read from Grok Bot's own sign-in after one Authorize Read Access click |
 | <img src="site/assets/providers/copilot.svg" width="16" alt="" /> **GitHub Copilot** | 🟢 | Monthly credits |
 | <img src="site/assets/providers/devin.svg" width="16" alt="" /> **Devin** | 🟢 | Daily / weekly quotas |
 | <img src="site/assets/providers/windsurf.png" width="16" alt="" /> **Windsurf** | 🟢 | Daily / weekly quotas |
@@ -167,7 +167,7 @@ Details in the [privacy policy](https://tokenremain.com/privacy).
 <summary><b>A card says "Login not detected"</b></summary>
 <br/>
 
-TokenRemain never refreshes tokens; it only reads the sign-in state each tool saves. Sign in again in that tool and use it once, and the data comes back automatically. Some tools, such as Antigravity, need to be opened and used once before their credentials are written to disk.
+TokenRemain never refreshes tokens itself; it only reads the sign-in state each tool saves. When a Grok login expires, the official `grok` CLI renews it, and when the Antigravity app is closed the official `agy` CLI supplies the quota. If data is still missing, sign in again in that tool and it comes back automatically.
 
 </details>
 

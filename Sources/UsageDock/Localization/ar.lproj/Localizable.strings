@@ -235,4 +235,3 @@
 "quota.windows_subtitle" = "كل النوافذ الرسمية، الأكثر إلحاحًا أولًا";
 "quota.windows_pace" = "الوتيرة";
 "quota.windows_resets" = "إعادة الضبط";
-"risk.headline.window_runout" = "قد تنفد نافذة %2$@ لدى %1$@ خلال %3$@";

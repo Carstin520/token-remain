@@ -222,6 +222,11 @@ final class StatusBarController: NSObject {
             .sink { [weak self] _ in self?.updateStatusImage() }
             .store(in: &cancellables)
 
+        PreferencesStore.shared.$menuBarOrder
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in self?.updateStatusImage() }
+            .store(in: &cancellables)
+
         PreferencesStore.shared.$menuBarDisplayMode
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in self?.updateStatusImage() }
@@ -489,7 +494,7 @@ final class StatusBarController: NSObject {
             TokenRemainHeadLogoArtwork.accessibilityLabel(slots: logoSlots),
             insights.decisionHeadline()
         ]
-        for provider in ProviderQuota.Provider.displayOrder {
+        for provider in PreferencesStore.shared.menuBarOrder {
             guard let quota = store.headlineQuota(for: provider, strategy: summaryStrategy) else { continue }
             let remaining = StatusBarPresentation.remainingText(for: quota, strategy: summaryStrategy)
             let providerLabel = StatusBarPresentation.tooltipProviderLabel(

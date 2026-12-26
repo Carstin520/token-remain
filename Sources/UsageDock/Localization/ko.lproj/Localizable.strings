@@ -353,7 +353,6 @@
 "quota.official_title" = "공식 할당량";
 "quota.provider_remaining" = "%1$@ %2$@ 남음";
 "quota.reset_pending" = "다음 재설정 시간은 공식 제공 대기 중";
-"risk.accessibility_summary" = "현재 사용 판단 %1$@, %2$@";
 "risk.provider_remaining" = "%1$@ %2$@ 남음";
 "secret.placeholder.deepseek" = "DeepSeek API Key 붙여넣기 (platform.deepseek.com → API Keys)";
 "secret.placeholder.kimi" = "Kimi Code API Key 또는 kimi-auth Cookie 값 붙여넣기";
@@ -409,10 +408,10 @@
 "service.devin.token_rejected" = "Devin이 현재 자격 증명을 거부했습니다 (HTTP %1$d). Devin에 다시 로그인하면 복구됩니다";
 "service.grok.not_logged_in" = "Grok CLI 로그인이 감지되지 않았습니다. grok을 한 번 실행하고 로그인하면 자동으로 연결됩니다";
 "service.grok.stale_login" = "Grok을 오래 사용하지 않아 로그인 자격 증명이 만료되었습니다. grok을 한 번 실행하면 할당량 새로 고침이 재개됩니다";
-"service.grok_bot.not_logged_in" = "Grok Bot 사용량은 Cursor 로그인 상태로 읽습니다. Grok Bot과 같은 계정으로 Cursor에 로그인하세요";
+"service.grok_bot.not_logged_in" = "Grok Bot 로그인이 감지되지 않았습니다. Grok Bot을 열고 로그인하면 자동으로 연결됩니다";
 "service.grok_bot.no_weekly_allowance" = "이 Cursor 계정에는 Grok Bot 주간 한도가 없습니다";
 "service.grok_bot.pooled_allowance" = "이 계정은 팀 공유 한도를 사용하며, Grok Bot은 주간 비율을 제공하지 않습니다";
-"service.grok_bot.cursor_login_authorization" = "Grok Bot 사용량은 Cursor 로그인 상태로 읽는데, Cursor가 이 로그인 정보를 암호화합니다. 「읽기 권한 허용」을 누르고 macOS 대화상자에서 「항상 허용」을 선택하면 할당량 새로 고침이 재개됩니다";
+"service.grok_bot.cursor_login_authorization" = "Grok Bot은 로그인 정보를 암호화하여 저장합니다. 「읽기 권한 허용」을 누르고 macOS 대화상자에서 「항상 허용」을 선택하면 할당량을 읽을 수 있습니다";
 "service.kiro.not_installed" = "kiro-cli가 감지되지 않았습니다. Kiro CLI를 설치하고 로그인하면 자동으로 연결됩니다";
 "service.opencode.no_usage" = "이 Mac에 아직 OpenCode Go 사용량 기록이 없습니다. OpenCode를 한 번 사용하면 표시됩니다";
 "service.opencode.not_installed" = "OpenCode가 감지되지 않았습니다. OpenCode Go를 설치하고 로그인하면 자동으로 연결됩니다";
@@ -450,7 +449,7 @@
 "settings.menubar_fable_hint" = "메뉴 막대의 Claude 할당량 위젯에 Fable 주간 한도를 표시합니다.";
 "settings.menubar_codex_spark" = "메뉴 막대 Codex 위젯에 GPT-5.3-Codex-Spark 표시";
 "settings.menubar_codex_spark_hint" = "메뉴 막대의 Codex 할당량 위젯에 모델별 주간 한도를 표시합니다.";
-"settings.menubar_hint" = "메뉴 막대에 텍스트로 표시할 앱을 선택하세요. 너무 넓어지지 않도록 3개 이하를 권장합니다. 모두 끄면 “TR”이 표시됩니다.";
+"settings.menubar_hint" = "메뉴 막대에 텍스트로 표시할 앱을 선택하세요. 왼쪽 손잡이를 길게 눌러 드래그하면 순서를 바꿀 수 있습니다. 너무 넓어지지 않도록 3개 이하를 권장합니다. 모두 끄면 “TR”이 표시됩니다.";
 "settings.menubar_mode_compact" = "간결";
 "settings.menubar_mode_compact_description" = "선택한 모든 앱을 아이콘으로만 표시하며 백분율은 도움말에서 확인할 수 있습니다.";
 "settings.menubar_mode_full" = "전체";
@@ -1011,4 +1010,3 @@
 "quota.windows_subtitle" = "모든 공식 창, 가장 급한 순";
 "quota.windows_pace" = "페이스";
 "quota.windows_resets" = "재설정";
-"risk.headline.window_runout" = "%1$@ %2$@ 창은 %3$@ 후 소진될 수 있음";
