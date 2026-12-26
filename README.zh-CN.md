@@ -113,7 +113,7 @@ iPhone 版目前为 [TestFlight 公开测试](https://testflight.apple.com/join/
 | <img src="site/assets/providers/codex-glyph.svg" width="16" alt="" /> **Codex** | 🟢 | 5 小时 / 7 天窗口、重置卡；自定义 `base_url` 标注实际 API |
 | <img src="site/assets/providers/cursor.svg" width="16" alt="" /> **Cursor** | 🟢 | 月度账期额度，Cursor 模型与其他模型分池显示 |
 | <img src="site/assets/providers/grok.svg" width="16" alt="" /> **Grok**（xAI） | 🟢 | 周池剩余额度 |
-| <img src="site/assets/providers/grok-bot.png" width="16" alt="" /> **Grok Bot** | 🟢 | 周额度；通过本机 Cursor 登录读取，需与 Grok Bot 使用同一 Cursor 账户 |
+| <img src="site/assets/providers/grok-bot.png" width="16" alt="" /> **Grok Bot** | 🟢 | 周额度；读取 Grok Bot 自己的登录，需点一次「授权只读访问」 |
 | <img src="site/assets/providers/copilot.svg" width="16" alt="" /> **GitHub Copilot** | 🟢 | 月度 Credits |
 | <img src="site/assets/providers/devin.svg" width="16" alt="" /> **Devin** | 🟢 | 日 / 周配额 |
 | <img src="site/assets/providers/windsurf.png" width="16" alt="" /> **Windsurf** | 🟢 | 日 / 周配额 |
@@ -167,7 +167,7 @@ iPhone 版目前为 [TestFlight 公开测试](https://testflight.apple.com/join/
 <summary><b>卡片提示「未检测到登录」</b></summary>
 <br/>
 
-TokenRemain 从不刷新 token，只读取工具自己保存的登录状态。到对应工具里重新登录并正常使用一次，数据会自动恢复；Antigravity 等工具需要先打开使用一次，凭证才会写到本机。
+TokenRemain 自己从不刷新 token，只读取工具保存的登录状态。Grok 登录过期时由官方命令行 `grok` 自行续期，Antigravity 桌面版没开时改用官方命令行 `agy` 取额度。仍读不到时，到对应工具里重新登录一次，数据会自动恢复。
 
 </details>
 

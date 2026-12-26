@@ -4,11 +4,10 @@ import OSLog
 /// Grok Bot(`com.anysphere.sand`,SpaceXAI 出品,跑在 Cursor 后端)周额度直查。
 /// 与 Grok CLI(`GrokUsageService`,cli-chat-proxy.grok.com)是两条独立链路。
 ///
-/// 凭证:复用 `CursorAuthReader` 只读拿到的 Cursor IDE access token,**不读**
-/// Grok Bot 自己的 `sand-secrets.json`——那份文件由 Electron safeStorage 加密,
-/// 解密会弹钥匙串授权,违背后台采集不交互的原则。代价:只有 Grok Bot 与
-/// Cursor IDE 登录同一个 Cursor 账户时,读到的才是 Grok Bot 的额度。
-/// 与 Cursor 一样绝不代刷 token;过期时提示打开 Cursor 让它自己续期。
+/// 凭证:先用 Grok Bot 自己的登录(`GrokBotAuthReader`,用户授权一次后可读),
+/// 读不到再复用 `CursorAuthReader` 拿到的 Cursor IDE access token;后者只有在
+/// 两边登录同一个 Cursor 账户时才是 Grok Bot 的额度。绝不代刷 token;过期时
+/// 提示打开 Grok Bot 让它自己续期。
 struct GrokBotUsageService {
     enum ServiceError: LocalizedError, Sendable, Equatable {
         case notLoggedIn
@@ -19,8 +18,7 @@ struct GrokBotUsageService {
         case noWeeklyAllowance
         /// 团队共享池:Grok Bot 自己也不展示周百分比,这里同样不伪造一个。
         case pooledAllowance
-        /// Cursor 已加密登录凭证,读取需要用户在卡片上主动授权一次;与 Cursor
-        /// 共用同一次授权,不是"未登录"。
+        /// 登录凭证已加密,读取需要用户在卡片上主动授权一次,不是"未登录"。
         case cursorLoginNeedsAuthorization
         /// 加密凭证无法解开(钥匙串条目缺失或解出的不是 token)。
         case cursorLoginUnreadable
@@ -30,7 +28,7 @@ struct GrokBotUsageService {
             case .notLoggedIn:
                 return L10n.text("service.grok_bot.not_logged_in")
             case .staleLogin:
-                return L10n.format("service.common.stale_login_reopen", "Cursor")
+                return L10n.format("service.common.stale_login_reopen", "Grok Bot")
             case .requestFailed(let status):
                 return L10n.format("service.common.request_failed", "Grok Bot", status)
             case .invalidResponse:
@@ -53,7 +51,14 @@ struct GrokBotUsageService {
     typealias Transport = @Sendable (URLRequest) async throws -> (Data, URLResponse)
 
     var loadAuth: @Sendable (Date, KeychainRead.Interaction) async -> CursorAuthReader.Resolution = {
-        await CursorAuthReader().resolve(now: $0, interaction: $1)
+        let own = GrokBotAuthReader().resolve(interaction: $1)
+        if case .token = own { return own }
+        // 没有 Grok Bot 登录时才允许为 Cursor 弹授权框,一次点击最多一个弹窗。
+        var hasOwnLogin = true
+        if case .missing = own { hasOwnLogin = false }
+        let cursor = await CursorAuthReader().resolve(now: $0, interaction: hasOwnLogin ? .disallowed : $1)
+        if case .token = cursor { return cursor }
+        return hasOwnLogin ? own : cursor
     }
     /// 单次请求 10 秒;整轮刷新另由 `UsageStore.fetchAux` 的 `AsyncDeadline` 兜底,
     /// 超时只保留旧缓存,不等于凭证失效。
@@ -73,7 +78,7 @@ struct GrokBotUsageService {
         case .missing: throw ServiceError.notLoggedIn
         }
         if let expiry = JWT.expiry(auth.accessToken), expiry <= now {
-            Self.logger.info("Cursor access token expired; waiting for Cursor to renew it")
+            Self.logger.info("Grok Bot access token expired; waiting for its owner app to renew it")
             throw ServiceError.staleLogin
         }
 

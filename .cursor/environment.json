@@ -1,0 +1,5 @@
+{
+  "platform": "macos",
+  "macos": { "xcode": "26.6" },
+  "install": "swift build"
+}

@@ -119,6 +119,65 @@ struct GrokAuthReaderTests {
     }
 }
 
+@Suite("Grok login renewal")
+struct GrokLoginRenewalTests {
+    private let now = Date(timeIntervalSince1970: 1_792_000_000)
+
+    private final class Store: @unchecked Sendable {
+        var auth: GrokAuthReader.Auth?
+        var renewals = 0
+        init(_ auth: GrokAuthReader.Auth?) { self.auth = auth }
+    }
+
+    private func service(_ store: Store, renewed: GrokAuthReader.Auth?) -> GrokUsageService {
+        var service = GrokUsageService()
+        service.loadAuth = { store.auth }
+        service.renewLogin = {
+            store.renewals += 1
+            store.auth = renewed
+        }
+        return service
+    }
+
+    @Test("The CLI's microsecond expires_at is parsed")
+    func microsecondExpiry() throws {
+        let payload = #"{"main": {"key": "opaque", "expires_at": "2026-12-15T17:51:01.516015Z"}}"#
+        let expiry = try #require(GrokAuthReader.parse(Data(payload.utf8))?.expiry)
+        #expect(abs(expiry.timeIntervalSince1970 - 1_797_357_061.516) < 0.001)
+    }
+
+    @Test("A valid login never starts the CLI")
+    func validLogin() async throws {
+        let store = Store(.init(token: "live", expiry: now.addingTimeInterval(60)))
+        let auth = try await service(store, renewed: nil).currentAuth(now: now)
+        #expect(auth.token == "live")
+        #expect(store.renewals == 0)
+    }
+
+    @Test("An expired login is renewed once and re-read")
+    func expiredLogin() async throws {
+        let store = Store(.init(token: "old", expiry: now.addingTimeInterval(-60)))
+        let auth = try await service(
+            store, renewed: .init(token: "new", expiry: now.addingTimeInterval(3600))
+        ).currentAuth(now: now)
+        #expect(auth.token == "new")
+        #expect(store.renewals == 1)
+    }
+
+    @Test("A rejected renewal is a stale login; a missing login never starts the CLI")
+    func rejectedAndMissing() async {
+        let expired = Store(.init(token: "old", expiry: now.addingTimeInterval(-60)))
+        await #expect(throws: GrokUsageService.ServiceError.self) {
+            try await service(expired, renewed: nil).currentAuth(now: now)
+        }
+        let missing = Store(nil)
+        await #expect(throws: GrokUsageService.ServiceError.self) {
+            try await service(missing, renewed: nil).currentAuth(now: now)
+        }
+        #expect(missing.renewals == 0)
+    }
+}
+
 @Suite("Z.ai usage parser")
 struct ZAIUsageParserTests {
     @Test("Splits TOKENS_LIMIT entries into session and weekly windows")

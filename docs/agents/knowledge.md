@@ -40,7 +40,7 @@ Lane B 比较这些基线与上游当前状态。基线变更需要人审阅后�
 
 ## Provider 接口与凭证
 
-所有 provider 沿用同一形态：只读第三方凭证 → API 客户端 → 纯函数解析器 → 降级链；绝不刷新、写回或迁移第三方 token（R3）。接口多为非公开，变动时对照 README 致谢的 [OpenUsage](https://github.com/robinebers/openusage) 与 token-monitor 的最新实现。
+所有 provider 沿用同一形态：只读第三方凭证 → API 客户端 → 纯函数解析器 → 降级链；本应用绝不刷新、写回或迁移第三方 token，Grok 与 Antigravity 由各自官方命令行续期（R3）。接口多为非公开，变动时对照 README 致谢的 [OpenUsage](https://github.com/robinebers/openusage) 与 token-monitor 的最新实现。
 
 | 事实 | 来源 | 核实日期 |
 | --- | --- | --- |

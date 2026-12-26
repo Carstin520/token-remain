@@ -50,6 +50,29 @@ jobs:
           echo "CI skips opt-in keychain suites: USAGEDOCK_KEYCHAIN_ACL_PROBE and USAGEDOCK_KEYCHAIN_SELFTEST are unset."
           env -u USAGEDOCK_KEYCHAIN_ACL_PROBE -u USAGEDOCK_KEYCHAIN_SELFTEST swift test --no-parallel
 
+  package:
+    name: Installable app
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Package
+        env:
+          USAGEDOCK_INSTALL_DIR: ${{ runner.temp }}/app
+          USAGEDOCK_SIGNING_IDENTITY: "-"
+        run: |
+          bash script/build_and_run.sh --package
+          ditto -c -k --keepParent "$USAGEDOCK_INSTALL_DIR/TokenRemain Dev.app" TokenRemain-Dev.zip
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: TokenRemain-Dev
+          path: TokenRemain-Dev.zip
+          if-no-files-found: error
+
   contracts:
     name: Source contracts and agent guardrails
     runs-on: macos-26

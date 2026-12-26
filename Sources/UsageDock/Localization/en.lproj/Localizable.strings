@@ -410,10 +410,10 @@
 "service.devin.token_rejected" = "Devin rejected the current credentials (HTTP %1$d); sign in to Devin again to recover";
 "service.grok.not_logged_in" = "No Grok CLI login detected; run grok once and sign in to connect automatically";
 "service.grok.stale_login" = "Grok has been idle and its login credentials expired; run grok once to resume quota refresh";
-"service.grok_bot.not_logged_in" = "Grok Bot usage is read through the Cursor IDE login; sign in to Cursor with the same account you use in Grok Bot";
+"service.grok_bot.not_logged_in" = "No Grok Bot login detected; open Grok Bot and sign in to connect automatically";
 "service.grok_bot.no_weekly_allowance" = "This Cursor account has no Grok Bot weekly allowance";
 "service.grok_bot.pooled_allowance" = "This account uses a pooled team allowance, which Grok Bot doesn't report as a weekly percentage";
-"service.grok_bot.cursor_login_authorization" = "Grok Bot usage is read through the Cursor IDE login, which Cursor now encrypts. Click Authorize Read Access and choose Always Allow in the macOS prompt to resume quota refresh";
+"service.grok_bot.cursor_login_authorization" = "Grok Bot encrypts its saved login. Click Authorize Read Access and choose Always Allow in the macOS prompt to read your quota";
 "service.kiro.not_installed" = "kiro-cli not detected; install the Kiro CLI and sign in to connect automatically";
 "service.opencode.no_usage" = "No OpenCode Go usage recorded on this Mac yet; it appears after you use OpenCode once";
 "service.opencode.not_installed" = "OpenCode not detected; install and sign in to OpenCode Go to connect automatically";

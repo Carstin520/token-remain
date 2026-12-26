@@ -540,6 +540,9 @@ if [[ "$MODE" != "--archive" && "$MODE" != "archive" ]]; then
 fi
 cd "$ROOT_DIR"
 SWIFT_BUILD_ARGS=(--product "$PRODUCT_NAME" --arch arm64 --arch x86_64)
+if [[ "$MODE" == "--package" ]]; then
+  SWIFT_BUILD_ARGS+=(--configuration release)
+fi
 if [[ "$SYNC_RELEASE_MODE" == "1" ]]; then
   SWIFT_BUILD_ARGS+=(--configuration release)
   SWIFT_BUILD_ARGS+=(-Xswiftc -DTOKENREMAIN_CLOUD_SYNC)
@@ -655,10 +658,14 @@ else
     echo "TokenRemain needs an Apple Development signing identity to preserve Keychain approval." >&2
     exit 1
   fi
-  SIGNING_COMMON_NAME="$(resolve_signing_common_name "$SIGNING_IDENTITY")"
-  if [[ -z "$SIGNING_COMMON_NAME" ]]; then
-    echo "Could not resolve the requested signing identity." >&2
-    exit 1
+  # "-" is ad-hoc signing for machines without a certificate (CI, --package).
+  # macOS then asks for Keychain approval again after every rebuild.
+  if [[ "$SIGNING_IDENTITY" != "-" ]]; then
+    SIGNING_COMMON_NAME="$(resolve_signing_common_name "$SIGNING_IDENTITY")"
+    if [[ -z "$SIGNING_COMMON_NAME" ]]; then
+      echo "Could not resolve the requested signing identity." >&2
+      exit 1
+    fi
   fi
 fi
 # Finder/File Provider metadata can be copied onto a local bundle and invalidate
@@ -740,6 +747,9 @@ open_app() {
 }
 
 case "$MODE" in
+  --package)
+    # Install into USAGEDOCK_INSTALL_DIR without launching.
+    ;;
   run)
     open_app
     ;;
@@ -769,7 +779,7 @@ case "$MODE" in
     exit 1
     ;;
   *)
-    echo "usage: $0 [run|--debug|--logs|--telemetry|--verify|--archive]" >&2
+    echo "usage: $0 [run|--debug|--logs|--telemetry|--verify|--package|--archive]" >&2
     exit 2
     ;;
 esac

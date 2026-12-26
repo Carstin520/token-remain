@@ -113,7 +113,7 @@ The iPhone app is in [public TestFlight beta](https://testflight.apple.com/join/
 | <img src="site/assets/providers/codex-glyph.svg" width="16" alt="" /> **Codex** | 🟢 | 5-hour / 7-day windows and reset cards; custom `base_url` attributed to its real API |
 | <img src="site/assets/providers/cursor.svg" width="16" alt="" /> **Cursor** | 🟢 | Monthly billing-cycle quota, with Cursor and other models as separate pools |
 | <img src="site/assets/providers/grok.svg" width="16" alt="" /> **Grok** (xAI) | 🟢 | Weekly pool remaining |
-| <img src="site/assets/providers/grok-bot.png" width="16" alt="" /> **Grok Bot** | 🟢 | Weekly allowance, read through the local Cursor sign-in (use the same Cursor account as Grok Bot) |
+| <img src="site/assets/providers/grok-bot.png" width="16" alt="" /> **Grok Bot** | 🟢 | Weekly allowance, read from Grok Bot's own sign-in after one Authorize Read Access click |
 | <img src="site/assets/providers/copilot.svg" width="16" alt="" /> **GitHub Copilot** | 🟢 | Monthly credits |
 | <img src="site/assets/providers/devin.svg" width="16" alt="" /> **Devin** | 🟢 | Daily / weekly quotas |
 | <img src="site/assets/providers/windsurf.png" width="16" alt="" /> **Windsurf** | 🟢 | Daily / weekly quotas |
@@ -167,7 +167,7 @@ Details in the [privacy policy](https://tokenremain.com/privacy).
 <summary><b>A card says "Login not detected"</b></summary>
 <br/>
 
-TokenRemain never refreshes tokens; it only reads the sign-in state each tool saves. Sign in again in that tool and use it once, and the data comes back automatically. Some tools, such as Antigravity, need to be opened and used once before their credentials are written to disk.
+TokenRemain never refreshes tokens itself; it only reads the sign-in state each tool saves. When a Grok login expires, the official `grok` CLI renews it, and when the Antigravity app is closed the official `agy` CLI supplies the quota. If data is still missing, sign in again in that tool and it comes back automatically.
 
 </details>
 

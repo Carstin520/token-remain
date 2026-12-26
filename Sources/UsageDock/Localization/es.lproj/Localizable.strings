@@ -409,10 +409,10 @@
 "service.devin.token_rejected" = "Devin rechazó las credenciales actuales (HTTP %1$d); vuelve a iniciar sesión en Devin para recuperarlo";
 "service.grok.not_logged_in" = "No se detectó inicio de sesión en Grok CLI; ejecuta grok una vez e inicia sesión para conectarlo automáticamente";
 "service.grok.stale_login" = "Grok lleva tiempo sin usarse y sus credenciales han caducado; ejecuta grok una vez para reanudar la actualización de cuota";
-"service.grok_bot.not_logged_in" = "El uso de Grok Bot se lee a través del inicio de sesión de Cursor; inicia sesión en Cursor con la misma cuenta que usas en Grok Bot";
+"service.grok_bot.not_logged_in" = "No se detectó inicio de sesión en Grok Bot; abre Grok Bot e inicia sesión para conectarlo automáticamente";
 "service.grok_bot.no_weekly_allowance" = "Esta cuenta de Cursor no tiene asignación semanal de Grok Bot";
 "service.grok_bot.pooled_allowance" = "Esta cuenta usa una asignación compartida del equipo, que Grok Bot no muestra como porcentaje semanal";
-"service.grok_bot.cursor_login_authorization" = "El uso de Grok Bot se lee a través del inicio de sesión de Cursor, que Cursor ahora cifra. Haz clic en Autorizar acceso de lectura y elige Permitir siempre en el aviso de macOS para reanudar la actualización de la cuota";
+"service.grok_bot.cursor_login_authorization" = "Grok Bot cifra el inicio de sesión guardado. Haz clic en Autorizar acceso de lectura y elige Permitir siempre en el aviso de macOS para leer tu cuota";
 "service.kiro.not_installed" = "No se detectó kiro-cli; instala Kiro CLI e inicia sesión para conectarlo automáticamente";
 "service.opencode.no_usage" = "Este Mac aún no tiene registros de uso de OpenCode Go; aparecerán tras usar OpenCode una vez";
 "service.opencode.not_installed" = "No se detectó OpenCode; instala OpenCode Go e inicia sesión para conectarlo automáticamente";

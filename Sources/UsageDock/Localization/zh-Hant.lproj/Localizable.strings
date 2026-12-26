@@ -413,10 +413,10 @@
 "service.devin.token_rejected" = "Devin 拒絕了目前的憑證（HTTP %1$d）；重新登入 Devin 後即可恢復";
 "service.grok.not_logged_in" = "未偵測到 Grok CLI 登入；執行一次 grok 並登入後即自動接入";
 "service.grok.stale_login" = "Grok 長時間未使用，登入憑證已過期；執行一次 grok 即可恢復額度更新";
-"service.grok_bot.not_logged_in" = "Grok Bot 用量透過 Cursor 本機登入狀態讀取；請在 Cursor 中登入與 Grok Bot 相同的帳戶";
+"service.grok_bot.not_logged_in" = "未偵測到 Grok Bot 登入；開啟 Grok Bot 並登入後即自動接入";
 "service.grok_bot.no_weekly_allowance" = "目前 Cursor 帳戶沒有 Grok Bot 週額度";
 "service.grok_bot.pooled_allowance" = "目前帳戶使用團隊共用額度池，Grok Bot 不提供週百分比";
-"service.grok_bot.cursor_login_authorization" = "Grok Bot 用量透過 Cursor 本機登入狀態讀取，而 Cursor 已加密儲存登入憑證。點「授權唯讀存取」，並在系統彈窗中選擇「永遠允許」，即可恢復額度重新整理";
+"service.grok_bot.cursor_login_authorization" = "Grok Bot 已加密儲存登入憑證。點「授權唯讀存取」，並在系統彈窗中選擇「永遠允許」，即可讀取額度";
 "service.kiro.not_installed" = "未偵測到 kiro-cli；安裝 Kiro CLI 並登入後即自動接入";
 "service.opencode.no_usage" = "這台 Mac 尚無 OpenCode Go 用量紀錄；使用一次 OpenCode 後就會出現";
 "service.opencode.not_installed" = "未偵測到 OpenCode；安裝並登入 OpenCode Go 後即自動接入";

@@ -61,6 +61,15 @@ enum ProviderCLIExecutableResolver {
             .map(URL.init(fileURLWithPath:))
     }
 
+    /// Runs a provider CLI with a PATH a GUI process would otherwise lack.
+    static func run(_ executable: URL, arguments: [String], timeout: TimeInterval) async throws -> Data {
+        var environment = ProcessInfo.processInfo.environment
+        environment["PATH"] = launchPath(existing: environment["PATH"], executable: executable)
+        return try await ProcessRunner.run(
+            executable.path, arguments: arguments, environment: environment, timeout: timeout
+        )
+    }
+
     static func launchPath(
         existing: String?,
         executable: URL,

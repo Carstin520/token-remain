@@ -2,8 +2,9 @@ import Foundation
 import OSLog
 
 /// Antigravity(Google 家的 agentic IDE)配额池直查。优先复用正在运行的
-/// Antigravity language server；仅在本地服务不可用时，无交互地尝试已有
-/// 钥匙串授权。**绝不用 Google OAuth 代刷**，也绝不在后台触发授权弹窗。
+/// Antigravity language server；桌面版没开时改问官方命令行 `agy usage`；两者都
+/// 不可用时，才无交互地尝试已有钥匙串授权。**绝不用 Google OAuth 代刷**，也绝不
+/// 在后台触发授权弹窗。
 struct AntigravityUsageService {
     enum ServiceError: LocalizedError, Sendable {
         case notLoggedIn
@@ -70,6 +71,17 @@ struct AntigravityUsageService {
         } catch {
             fallbackDisposition = Self.fallbackDisposition(for: error)
         }
+
+        // Works with the desktop app closed: the CLI keeps its own login fresh.
+        do {
+            let quota = try await AntigravityCLIUsageProbe().fetch(now: now)
+            Self.logger.info("Antigravity quota served by the agy CLI")
+            return quota
+        } catch AntigravityCLIUsageProbe.ProbeError.notInstalled {
+        } catch {
+            Self.logger.error("agy usage failed: \(error.localizedDescription, privacy: .public)")
+        }
+        try Task.checkCancellation()
 
         // Retain the old remote path only as a non-interactive fallback. If the
         // user previously granted this signed app access it continues to work;
@@ -156,7 +168,9 @@ struct AntigravityUsageService {
 /// primary/secondary,带 `poolName` "Gemini");`3p-5h` / `3p-weekly` 是第三方
 /// 模型组(Claude 与 GPT-OSS),作为 scoped windows 并列展示,默认可见、
 /// 用户可在设置里隐藏。一组耗尽不影响另一组,所以两组都要标名展示。
-/// `remainingFraction` 0…1,翻转为已用百分比。
+/// `remainingFraction` 0…1,翻转为已用百分比。`agy usage --json` 把同样的桶放在
+/// `command.data` 下,字段改用 snake_case。两边都会省略零值:桶带重置时间却没有
+/// 剩余比例,就是已经用完,不能当作没有数据。
 enum AntigravityUsageParser {
     /// 目前已知的四个配额桶。别的 bucketId 语义未知,渲染前先取证:
     /// 记一条 info 日志后跳过,不静默丢。
@@ -181,7 +195,8 @@ enum AntigravityUsageParser {
         guard let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
             throw AntigravityUsageService.ServiceError.invalidResponse
         }
-        let container = (root["response"] as? [String: Any]) ?? root
+        let command = (root["command"] as? [String: Any])?["data"] as? [String: Any]
+        let container = (root["response"] as? [String: Any]) ?? command ?? root
         guard let groups = container["groups"] as? [[String: Any]] else {
             throw AntigravityUsageService.ServiceError.invalidResponse
         }
@@ -189,9 +204,12 @@ enum AntigravityUsageParser {
         var pools: [String: QuotaWindow] = [:]
         for group in groups {
             for bucket in group["buckets"] as? [[String: Any]] ?? [] {
-                guard let id = bucket["bucketId"] as? String,
+                let resetsAt = isoDate(bucket["resetTime"] ?? bucket["reset_time"])
+                let rawFraction = bucket["remainingFraction"] ?? bucket["remaining_fraction"]
+                guard let id = (bucket["bucketId"] ?? bucket["id"]) as? String,
                       pools[id] == nil,
-                      let fraction = number(bucket["remainingFraction"]), fraction.isFinite else {
+                      let fraction = rawFraction == nil && resetsAt != nil ? 0 : number(rawFraction),
+                      fraction.isFinite else {
                     continue
                 }
                 guard knownBucketIDs.contains(id) else {
@@ -204,7 +222,7 @@ enum AntigravityUsageParser {
                 pools[id] = QuotaWindow(
                     usedPercent: min(100, max(0, (1 - fraction) * 100)),
                     windowMinutes: minutes,
-                    resetsAt: isoDate(bucket["resetTime"]),
+                    resetsAt: resetsAt,
                     poolName: id.hasPrefix("gemini-") ? geminiPoolName : nil
                 )
             }

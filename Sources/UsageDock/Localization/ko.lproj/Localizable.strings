@@ -409,10 +409,10 @@
 "service.devin.token_rejected" = "Devin이 현재 자격 증명을 거부했습니다 (HTTP %1$d). Devin에 다시 로그인하면 복구됩니다";
 "service.grok.not_logged_in" = "Grok CLI 로그인이 감지되지 않았습니다. grok을 한 번 실행하고 로그인하면 자동으로 연결됩니다";
 "service.grok.stale_login" = "Grok을 오래 사용하지 않아 로그인 자격 증명이 만료되었습니다. grok을 한 번 실행하면 할당량 새로 고침이 재개됩니다";
-"service.grok_bot.not_logged_in" = "Grok Bot 사용량은 Cursor 로그인 상태로 읽습니다. Grok Bot과 같은 계정으로 Cursor에 로그인하세요";
+"service.grok_bot.not_logged_in" = "Grok Bot 로그인이 감지되지 않았습니다. Grok Bot을 열고 로그인하면 자동으로 연결됩니다";
 "service.grok_bot.no_weekly_allowance" = "이 Cursor 계정에는 Grok Bot 주간 한도가 없습니다";
 "service.grok_bot.pooled_allowance" = "이 계정은 팀 공유 한도를 사용하며, Grok Bot은 주간 비율을 제공하지 않습니다";
-"service.grok_bot.cursor_login_authorization" = "Grok Bot 사용량은 Cursor 로그인 상태로 읽는데, Cursor가 이 로그인 정보를 암호화합니다. 「읽기 권한 허용」을 누르고 macOS 대화상자에서 「항상 허용」을 선택하면 할당량 새로 고침이 재개됩니다";
+"service.grok_bot.cursor_login_authorization" = "Grok Bot은 로그인 정보를 암호화하여 저장합니다. 「읽기 권한 허용」을 누르고 macOS 대화상자에서 「항상 허용」을 선택하면 할당량을 읽을 수 있습니다";
 "service.kiro.not_installed" = "kiro-cli가 감지되지 않았습니다. Kiro CLI를 설치하고 로그인하면 자동으로 연결됩니다";
 "service.opencode.no_usage" = "이 Mac에 아직 OpenCode Go 사용량 기록이 없습니다. OpenCode를 한 번 사용하면 표시됩니다";
 "service.opencode.not_installed" = "OpenCode가 감지되지 않았습니다. OpenCode Go를 설치하고 로그인하면 자동으로 연결됩니다";
