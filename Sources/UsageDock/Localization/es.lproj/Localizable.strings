@@ -450,7 +450,7 @@
 "settings.menubar_fable_hint" = "Muestra el límite semanal de Fable en el widget de cuota Claude de la barra de menús.";
 "settings.menubar_codex_spark" = "Mostrar GPT-5.3-Codex-Spark en el widget Codex de la barra de menús";
 "settings.menubar_codex_spark_hint" = "Muestra el límite semanal específico del modelo en el widget de cuota Codex de la barra de menús.";
-"settings.menubar_hint" = "Marca las apps cuyo texto quieras fijar en la barra de menús; se recomiendan 3 o menos para que no se ensanche. Con todas desactivadas se muestra \"TR\".";
+"settings.menubar_hint" = "Marca las apps cuyo texto quieras fijar en la barra de menús y mantén pulsada el asa de la izquierda para arrastrarlas y cambiar el orden; se recomiendan 3 o menos para que no se ensanche. Con todas desactivadas se muestra \"TR\".";
 "settings.menubar_mode_compact" = "Compacto";
 "settings.menubar_mode_compact_description" = "Muestra cada app seleccionada solo como icono; los porcentajes siguen en la ayuda.";
 "settings.menubar_mode_full" = "Completo";

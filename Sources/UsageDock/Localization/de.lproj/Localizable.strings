@@ -450,7 +450,7 @@
 "settings.menubar_fable_hint" = "Zeigt das wöchentliche Fable-Limit im Claude-Kontingent-Widget der Menüleiste.";
 "settings.menubar_codex_spark" = "GPT-5.3-Codex-Spark im Codex-Menüleisten-Widget anzeigen";
 "settings.menubar_codex_spark_hint" = "Zeigt das modellspezifische Wochenlimit im Codex-Kontingent-Widget der Menüleiste.";
-"settings.menubar_hint" = "Apps auswählen, deren Text dauerhaft in der Menüleiste steht; am besten höchstens 3, damit sie schmal bleibt. Sind alle deaktiviert, wird „TR“ angezeigt.";
+"settings.menubar_hint" = "Apps auswählen, deren Text dauerhaft in der Menüleiste steht; zum Umsortieren den Griff links gedrückt halten und ziehen. Am besten höchstens 3, damit sie schmal bleibt. Sind alle deaktiviert, wird „TR“ angezeigt.";
 "settings.menubar_mode_compact" = "Kompakt";
 "settings.menubar_mode_compact_description" = "Alle ausgewählten Apps nur als Symbol anzeigen; Prozente bleiben im Tooltip.";
 "settings.menubar_mode_full" = "Vollständig";

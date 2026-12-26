@@ -44,7 +44,7 @@ Credentials never leave your machine: read-only, never refreshed, never uploaded
 - **Pace prediction**: real window progress decides whether your current pace lasts until reset, with an ETA when it won't.
 - **Clean rows**: each bar names only its pool and window length ("5 hours", "Fable · 7 days"). Where the numbers come from (for example Claude Web) appears once, in the Dashboard's small print.
 - **Multiple accounts**: each account of the same tool gets its own rows; when an app has several, the non-default ones are named in small print above their rows. The Account Management page toggles monitoring per app, enables or pauses accounts, renames them and updates credentials.
-- **Wherever you look**: menu bar capsules, a floating window across Spaces, two meters on the Dock icon (you pick the apps), and a Liquid Glass panel on macOS 26 whose height follows the cards you expand. Reorder the panel's cards however you like.
+- **Wherever you look**: menu bar capsules, a floating window across Spaces, two meters on the Dock icon (you pick the apps), and a Liquid Glass panel on macOS 26 whose height follows the cards you expand. Reorder the menu bar icons and the panel's cards however you like.
 
 ### 📊 Usage — where the tokens go, and what you pay
 

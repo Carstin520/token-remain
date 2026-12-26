@@ -661,11 +661,40 @@ struct PreferencesStoreTests {
         store.toggleMenuBar(.cursor)
         store.toggleMenuBar(.claude)
 
-        // 无论点选顺序如何,渲染顺序始终跟 displayOrder。
+        // 未手动排序时,无论点选顺序如何,渲染顺序跟 displayOrder。
         #expect(store.menuBarProviders == [.codex, .cursor, .zai])
 
         store = PreferencesStore(defaults: defaults)
         #expect(store.menuBarProviders == [.codex, .cursor, .zai])
+    }
+
+    @Test("A dragged menu bar order persists and survives hiding an app")
+    func menuBarReorder() {
+        let defaults = testDefaults()
+        var store = PreferencesStore(defaults: defaults)
+        store.toggleMenuBar(.grok)
+        store.toggleMenuBar(.antigravity)
+        #expect(store.menuBarProviders == [.claude, .codex, .grok, .antigravity])
+
+        store.moveMenuBar(.antigravity, to: .claude)
+        #expect(store.menuBarProviders == [.antigravity, .claude, .codex, .grok])
+        store.moveMenuBar(.claude, to: .grok)
+        #expect(store.menuBarProviders == [.antigravity, .codex, .grok, .claude])
+
+        store.toggleMenuBar(.codex)
+        store = PreferencesStore(defaults: defaults)
+        #expect(store.menuBarProviders == [.antigravity, .grok, .claude])
+        store.toggleMenuBar(.codex)
+        #expect(store.menuBarProviders == [.antigravity, .codex, .grok, .claude])
+    }
+
+    @Test("Apps missing from a stored menu bar order are appended, unknown ones ignored")
+    func menuBarOrderMerge() {
+        let defaults = testDefaults()
+        defaults.set(["future-app", "Codex", "Codex"], forKey: PreferencesStore.menuBarOrderKey)
+        let store = PreferencesStore(defaults: defaults)
+        #expect(store.menuBarProviders == [.codex, .claude])
+        #expect(store.menuBarOrder.count == ProviderQuota.Provider.displayOrder.count)
     }
 
     @Test("Manual-only mode yields no auto interval; invalid choices are rejected")

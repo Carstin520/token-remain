@@ -451,7 +451,7 @@
 "settings.menubar_fable_hint" = "Displays Fable's weekly limit in the Claude quota widget in the menu bar.";
 "settings.menubar_codex_spark" = "Show GPT-5.3-Codex-Spark in the menu bar Codex widget";
 "settings.menubar_codex_spark_hint" = "Displays the model-specific weekly limit in the Codex quota widget in the menu bar.";
-"settings.menubar_hint" = "Check the apps whose text should live in the menu bar; keep it to 3 or fewer so it stays narrow. With all off, \"TR\" is shown.";
+"settings.menubar_hint" = "Check the apps whose text should live in the menu bar; long-press and drag the handle on the left to reorder. Keep it to 3 or fewer so it stays narrow. With all off, \"TR\" is shown.";
 "settings.menubar_mode_compact" = "Compact";
 "settings.menubar_mode_compact_description" = "Show every selected app as an icon; percentages remain in the tooltip.";
 "settings.menubar_mode_full" = "Full";

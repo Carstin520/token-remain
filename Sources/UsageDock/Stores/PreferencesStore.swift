@@ -36,6 +36,7 @@ final class PreferencesStore: ObservableObject {
     static let combinedAccountConsentKey = "tokenRemain.combinedAccountConsent.v1"
 
     static let menuBarKey = "tokenRemain.menuBarProviders.v1"
+    static let menuBarOrderKey = "tokenRemain.menuBarOrder.v1"
     static let menuBarDisplayModeKey = "tokenRemain.menuBarDisplayMode.v1"
     static let menuBarIconsColoredKey = "tokenRemain.menuBarIconsColored.v1"
     static let popoverGlassStyleKey = "tokenRemain.popoverGlassStyle.v1"
@@ -81,6 +82,8 @@ final class PreferencesStore: ObservableObject {
 
     /// 菜单栏文字里显示的 provider(有序子集)。默认沿用历史行为:Claude + Codex。
     @Published private(set) var menuBarProviders: [ProviderQuota.Provider]
+    /// 全部 provider 的菜单栏排列顺序,含未勾选的——取消勾选再勾回时位置不丢。
+    @Published private(set) var menuBarOrder: [ProviderQuota.Provider]
     /// 菜单栏所选 provider 的呈现密度。默认完整显示以兼容历史行为。
     @Published private(set) var menuBarDisplayMode: MenuBarDisplayMode
     /// 菜单栏图标使用各品牌原色;默认关闭，统一为随系统外观变化的单色图标。
@@ -117,11 +120,11 @@ final class PreferencesStore: ObservableObject {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         combinedAccountConsent = defaults.dictionary(forKey: Self.combinedAccountConsentKey) as? [String: String] ?? [:]
-        if let raw = defaults.array(forKey: Self.menuBarKey) as? [String] {
-            menuBarProviders = raw.compactMap(ProviderQuota.Provider.init(rawValue:))
-        } else {
-            menuBarProviders = [.claude, .codex]
-        }
+        let order = Self.mergedMenuBarOrder(defaults.array(forKey: Self.menuBarOrderKey) as? [String] ?? [])
+        let selected = (defaults.array(forKey: Self.menuBarKey) as? [String])
+            .map { Set($0.compactMap(ProviderQuota.Provider.init(rawValue:))) } ?? [.claude, .codex]
+        menuBarOrder = order
+        menuBarProviders = order.filter(selected.contains)
         menuBarDisplayMode = defaults.string(forKey: Self.menuBarDisplayModeKey)
             .flatMap(MenuBarDisplayMode.init(rawValue:)) ?? .full
         menuBarIconsColored = defaults.bool(forKey: Self.menuBarIconsColoredKey)
@@ -165,7 +168,7 @@ final class PreferencesStore: ObservableObject {
         menuBarProviders.contains(provider)
     }
 
-    /// 切换某 provider 是否出现在菜单栏,顺序保持 displayOrder。
+    /// 切换某 provider 是否出现在菜单栏,位置由 menuBarOrder 决定。
     func toggleMenuBar(_ provider: ProviderQuota.Provider) {
         var set = Set(menuBarProviders)
         if set.contains(provider) {
@@ -173,8 +176,30 @@ final class PreferencesStore: ObservableObject {
         } else {
             set.insert(provider)
         }
-        menuBarProviders = ProviderQuota.Provider.displayOrder.filter(set.contains)
+        menuBarProviders = menuBarOrder.filter(set.contains)
         defaults.set(menuBarProviders.map(\.rawValue), forKey: Self.menuBarKey)
+    }
+
+    /// 拖动排序:移到目标当前所在的位置,与弹窗卡片的拖动语义一致。
+    func moveMenuBar(_ provider: ProviderQuota.Provider, to destination: ProviderQuota.Provider) {
+        guard provider != destination,
+              let sourceIndex = menuBarOrder.firstIndex(of: provider),
+              let destinationIndex = menuBarOrder.firstIndex(of: destination)
+        else { return }
+        var order = menuBarOrder
+        order.remove(at: sourceIndex)
+        order.insert(provider, at: destinationIndex)
+        menuBarOrder = order
+        menuBarProviders = order.filter(Set(menuBarProviders).contains)
+        defaults.set(order.map(\.rawValue), forKey: Self.menuBarOrderKey)
+        defaults.set(menuBarProviders.map(\.rawValue), forKey: Self.menuBarKey)
+    }
+
+    /// 存储里没有的 provider(从未排过序,或后续版本新增)按 displayOrder 接在末尾。
+    private static func mergedMenuBarOrder(_ raw: [String]) -> [ProviderQuota.Provider] {
+        var seen = Set<ProviderQuota.Provider>()
+        return (raw.compactMap(ProviderQuota.Provider.init(rawValue:)) + ProviderQuota.Provider.displayOrder)
+            .filter { seen.insert($0).inserted }
     }
 
     /// 给某条量表换应用。选中的应用若已在另一条上,两条互换——用户要的

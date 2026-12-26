@@ -598,7 +598,7 @@ enum L10n {
         "settings.menubar_fable_hint": "开启后，Claude 的菜单栏额度组件会显示 Fable 周额度。",
         "settings.menubar_codex_spark": "在菜单栏 Codex 组件显示 GPT-5.3-Codex-Spark",
         "settings.menubar_codex_spark_hint": "开启后，Codex 的菜单栏额度组件会显示该模型的独立周额度。",
-        "settings.menubar_hint": "勾选要常驻菜单栏文字的应用；建议不超过 3 项以免过宽。全部关闭时显示 “TR”。",
+        "settings.menubar_hint": "勾选要常驻菜单栏文字的应用；按住左侧手柄拖动可调整顺序。建议不超过 3 项以免过宽。全部关闭时显示 “TR”。",
         "settings.menubar_mode_compact": "紧凑",
         "settings.menubar_mode_compact_description": "只显示每个已勾选应用的图标；百分比仍可在提示中查看。",
         "settings.menubar_mode_full": "完整",

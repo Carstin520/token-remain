@@ -450,7 +450,7 @@
 "settings.menubar_fable_hint" = "メニューバーの Claude 割り当てウィジェットに Fable の週間制限を表示します。";
 "settings.menubar_codex_spark" = "メニューバーの Codex ウィジェットに GPT-5.3-Codex-Spark を表示";
 "settings.menubar_codex_spark_hint" = "メニューバーの Codex 割り当てウィジェットにモデル別の週間制限を表示します。";
-"settings.menubar_hint" = "メニューバーにテキストを常駐させるアプリにチェックを入れます。幅が広がりすぎないよう 3 個以内をおすすめします。すべてオフの場合は「TR」と表示されます。";
+"settings.menubar_hint" = "メニューバーにテキストを常駐させるアプリにチェックを入れます。左端のハンドルを長押ししてドラッグすると並べ替えられます。幅が広がりすぎないよう 3 個以内をおすすめします。すべてオフの場合は「TR」と表示されます。";
 "settings.menubar_mode_compact" = "コンパクト";
 "settings.menubar_mode_compact_description" = "選択したすべてのアプリをアイコンのみで表示し、割合はツールヒントで確認できます。";
 "settings.menubar_mode_full" = "フル";
