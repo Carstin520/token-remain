@@ -1,5 +1,4 @@
 "widget.local_usage" = "Penggunaan lokal hari ini";
-"widget.ai_feed" = "Feed AI";
 "usage.api_cost" = "Biaya API";
 "nav.group.monitor" = "MONITOR";
 "nav.group.system" = "SISTEM";
@@ -31,11 +30,6 @@
 "risk.summary.high" = "Kuota hampir habis. Gunakan dengan hati-hati atau tunggu reset.";
 "risk.summary.unknown" = "Belum ada cuplikan kuota resmi. Percobaan ulang akan dilakukan otomatis.";
 "risk.summary.projected_runout" = "%1$@ %2$@ diperkirakan habis dalam %3$@, sebelum reset resmi. Kurangi penggunaan atau ganti penyedia.";
-"feed.tier.primary" = "Utama";
-"feed.tier.rotating" = "Sekunder";
-"feed.priority.token" = "Kuota / Token";
-"feed.priority.update" = "Pembaruan penting";
-"feed.priority.normal" = "Pembaruan";
 "duration.days_hours_minutes" = "%1$d h %2$d jam %3$d mnt";
 "duration.days_hours" = "%1$d h %2$d jam";
 "duration.hours_minutes" = "%1$d jam %2$d mnt";
@@ -89,13 +83,6 @@
 "usage.provider_accessibility" = "%1$@, biaya API %2$@, %3$@ tokens";
 "quota.loading_official" = "Membaca kuota resmi…";
 "quota.login_recovery_hint" = "Login tidak terdeteksi; masuk untuk memulihkan data secara otomatis";
-"feed.updating" = "Memperbarui";
-"feed.item_count" = "%d item";
-"feed.filtering" = "Mencari pembaruan yang patut diperhatikan…";
-"feed.full_top_stories" = "Berita utama lengkap";
-"feed.important_updates" = "Pembaruan penting";
-"feed.view_all" = "Lihat semua";
-"feed.open_x_hint" = "Buka posting asli di X";
 
 /* Spend tiles & extra usage (OpenUsage-style) */
 "usage.spend_today" = "Hari ini";

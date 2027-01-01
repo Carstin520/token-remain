@@ -681,6 +681,11 @@ struct ClaudeCredentialsReader {
         await KeychainRead.genericPasswordViaAppleTool(service: service)
     }
 
+    /// Whether the Apple tool is already known to be the way in for this item.
+    var hasAppleToolGrant: @Sendable (String) -> Bool = { service in
+        KeychainRead.hasCurrentAppleToolGrant(service: service)
+    }
+
     /// token 剩余寿命低于该值时视同过期:一次刷新周期内的边界 token
     /// 会在请求途中失效,不如直接走降级路径。
     static let expiryMargin: TimeInterval = 120
@@ -743,10 +748,24 @@ struct ClaudeCredentialsReader {
     /// `/usr/bin/security` rather than degrading to the PTY probe. Isolated
     /// profiles use the CLAUDE_CONFIG_DIR-scoped item; they must never fall
     /// through to the unsuffixed system-account service.
+    ///
+    /// Once the tool has proven to be the way in, automatic refreshes go to it
+    /// directly: a direct read would only be refused again, and every refusal
+    /// leaks memory (see `KeychainRead.AppleToolGrant`).
     func readAllowingAppleTool(
         now: Date = .now,
         keychainInteraction: KeychainRead.Interaction = .disallowed
     ) async -> ReadResult {
+        if allowsKeychain, keychainInteraction == .disallowed, hasAppleToolGrant(resolvedKeychainService) {
+            var filesOnly = self
+            filesOnly.allowsKeychain = false
+            let file = filesOnly.read(now: now)
+            if file.credentials != nil { return file }
+            let outcome = await appleToolPayload(resolvedKeychainService)
+            if let payload = outcome.payload {
+                return Self.result(delegatedPayload: payload, status: outcome.status, now: now)
+            }
+        }
         let direct = read(now: now, keychainInteraction: keychainInteraction)
         guard allowsKeychain, direct.credentials == nil, direct.needsAuthorization else {
             return direct
@@ -757,7 +776,11 @@ struct ClaudeCredentialsReader {
             // of reach, and the delegate adds no new recovery action.
             return direct
         }
-        guard let parsed = Self.decode(payload) else {
+        return Self.result(delegatedPayload: payload, status: outcome.status, now: now)
+    }
+
+    private static func result(delegatedPayload payload: String, status: OSStatus, now: Date) -> ReadResult {
+        guard let parsed = decode(payload) else {
             // 代读成功但内容不是登录凭证:要么已 /logout(只剩 mcpOAuth),
             // 要么格式真的变了。两者都不该再报"需要授权"。
             return ReadResult(
@@ -765,21 +788,21 @@ struct ClaudeCredentialsReader {
                 source: nil,
                 keychainStatus: errSecSuccess,
                 hasExpiredCredentials: false,
-                keychainPayloadIsSignedOut: Self.isSignedOutPayload(payload)
+                keychainPayloadIsSignedOut: isSignedOutPayload(payload)
             )
         }
-        guard Self.isUsable(parsed, now: now) else {
+        guard isUsable(parsed, now: now) else {
             return ReadResult(
                 credentials: nil,
                 source: nil,
-                keychainStatus: outcome.status,
+                keychainStatus: status,
                 hasExpiredCredentials: true
             )
         }
         return ReadResult(
             credentials: parsed.credentials,
             source: .keychain,
-            keychainStatus: outcome.status,
+            keychainStatus: status,
             hasExpiredCredentials: false
         )
     }

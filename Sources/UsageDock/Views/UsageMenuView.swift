@@ -7,7 +7,6 @@ struct UsageMenuView: View {
     private static let reorderCoordinateSpace = "tokenremain.popover.direct-reorder"
 
     @ObservedObject var store: UsageStore
-    @ObservedObject var feedStore: AIFeedStore
     @ObservedObject var launchAtLogin: LaunchAtLoginManager
     @ObservedObject var layout: PopoverLayoutStore
     @ObservedObject var tracked: TrackedProvidersStore = .shared
@@ -18,7 +17,8 @@ struct UsageMenuView: View {
     /// Other hosts keep this nil and retain their fixed window/popover size.
     var onResolvedHeightChange: ((CGFloat) -> Void)? = nil
 
-    @State private var measuredHeight: CGFloat = 700
+    /// Nil until the first layout pass of this opening.
+    @State private var measuredHeight: CGFloat?
     @State private var reorderInteraction = DirectReorderInteraction<PopoverWidget>()
     @State private var isSettingsPresented = false
     @State private var footerHeight: CGFloat = 0
@@ -41,7 +41,7 @@ struct UsageMenuView: View {
     }
 
     private var resolvedHeight: CGFloat {
-        min(measuredHeight, maxHeight)
+        min(measuredHeight ?? layout.lastContentHeight, maxHeight)
     }
 
     /// Only the menu-bar panel animates its height: it sizes its own window
@@ -179,11 +179,11 @@ struct UsageMenuView: View {
         // it — the shell's glass and clip in the panel chrome included, which
         // sit outside this view — so shell, footer and cards move together.
         .onPreferenceChange(PopoverHeightKey.self) { height in
+            layout.lastContentHeight = height
             withAnimation(heightAnimation) { measuredHeight = height }
         }
         .task {
             store.start()
-            feedStore.start()
         }
     }
 
@@ -199,13 +199,6 @@ struct UsageMenuView: View {
                     Task { await store.refresh(forceCCUsage: true, forceClaude: false) }
                 },
                 layout: layout
-            )
-        case .aiFeed:
-            AIFeedHotStoriesCard(
-                posts: feedStore.topStories,
-                isExpanded: layout.isExpanded(.aiFeed),
-                layout: layout,
-                onViewAll: { onOpenDashboard(.aiFeed) }
             )
         default:
             // 其余挂件都是 provider 额度卡,provider 映射必然非空。

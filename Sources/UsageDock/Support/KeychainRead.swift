@@ -1,5 +1,6 @@
 import Foundation
 import LocalAuthentication
+import os
 import OSLog
 import Security
 
@@ -168,8 +169,11 @@ extension KeychainRead {
         account: String? = nil,
         timeout: TimeInterval = 8
     ) async -> Outcome {
-        guard appleToolMayDecrypt(service: service, account: account) else {
-            return Outcome(payload: nil, status: errSecInteractionNotAllowed)
+        if !hasCurrentAppleToolGrant(service: service, account: account) {
+            guard appleToolMayDecrypt(service: service, account: account) else {
+                return Outcome(payload: nil, status: errSecInteractionNotAllowed)
+            }
+            rememberAppleToolGrant(service: service, account: account)
         }
         var arguments = ["find-generic-password", "-w", "-s", service]
         if let account {
@@ -187,11 +191,84 @@ extension KeychainRead {
             }
             return Outcome(payload: payload, status: errSecSuccess)
         } catch {
+            // Whatever went wrong, judge the item's ACL again before the next try.
+            forgetAppleToolGrant(service: service, account: account)
             // A timeout also lands here, and `ProcessRunner` has already killed
             // the tool by then. Report it as "needs authorization" so callers
             // keep their existing no-credentials fallback.
             return Outcome(payload: nil, status: errSecInteractionNotAllowed)
         }
+    }
+
+    /// The version of an item whose ACL was last found to admit the Apple tool.
+    ///
+    /// Security.framework leaks the item's ACL every time it is evaluated in
+    /// this process: 33 KB per `SecKeychainItemCopyAccess` and 16 KB per refused
+    /// direct read (measured on macOS 15.5). Repeated every minute that reached
+    /// 47 MB in a day and a half. The answer cannot change while the item stays
+    /// the same, so evaluate it once per version of the item instead of once
+    /// per refresh.
+    struct AppleToolGrant: Equatable, Sendable {
+        let createdAt: Date
+        let modifiedAt: Date
+    }
+
+    private static let appleToolGrants = OSAllocatedUnfairLock(
+        initialState: [String: AppleToolGrant]()
+    )
+
+    private static func grantKey(service: String, account: String?) -> String {
+        "\(service)\u{0}\(account ?? "")"
+    }
+
+    /// True while the item is unchanged since its ACL last admitted the Apple
+    /// tool and its keychain is still unlocked. Reads attributes only, so it
+    /// neither prompts nor touches the ACL.
+    static func hasCurrentAppleToolGrant(service: String, account: String? = nil) -> Bool {
+        let key = grantKey(service: service, account: account)
+        guard let remembered = appleToolGrants.withLock({ $0[key] }),
+              let (item, version) = itemVersion(service: service, account: account) else {
+            return false
+        }
+        return version == remembered && isUnlocked(item)
+    }
+
+    private static func rememberAppleToolGrant(service: String, account: String?) {
+        guard let version = itemVersion(service: service, account: account)?.version else { return }
+        appleToolGrants.withLock { $0[grantKey(service: service, account: account)] = version }
+    }
+
+    private static func forgetAppleToolGrant(service: String, account: String?) {
+        appleToolGrants.withLock { _ = $0.removeValue(forKey: grantKey(service: service, account: account)) }
+    }
+
+    private static func itemVersion(
+        service: String,
+        account: String?
+    ) -> (item: SecKeychainItem, version: AppleToolGrant)? {
+        var query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecReturnRef as String: true,
+            kSecReturnAttributes as String: true,
+            kSecMatchLimit as String: kSecMatchLimitOne
+        ]
+        if let account {
+            query[kSecAttrAccount as String] = account
+        }
+        var result: CFTypeRef?
+        guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess,
+              let attributes = result as? [String: Any],
+              let createdAt = attributes[kSecAttrCreationDate as String] as? Date,
+              let modifiedAt = attributes[kSecAttrModificationDate as String] as? Date,
+              let reference = attributes[kSecValueRef as String] as CFTypeRef?,
+              CFGetTypeID(reference) == SecKeychainItemGetTypeID() else {
+            return nil
+        }
+        return (
+            unsafeBitCast(reference, to: SecKeychainItem.self),
+            AppleToolGrant(createdAt: createdAt, modifiedAt: modifiedAt)
+        )
     }
 
     /// True only when this item's own ACL permits `/usr/bin/security` to decrypt

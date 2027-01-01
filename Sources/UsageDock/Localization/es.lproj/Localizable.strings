@@ -32,7 +32,6 @@
 "risk.summary.unknown" = "Aún no hay una captura oficial de cuota. Se reintentará automáticamente.";
 "risk.summary.projected_runout" = "Se prevé que %1$@ %2$@ se agote en %3$@, antes del reinicio oficial. Reduce el uso o cambia de proveedor.";
 "feed.tier.primary" = "Principal";
-"feed.tier.rotating" = "Secundario";
 "feed.priority.token" = "Cuota / Token";
 "feed.priority.update" = "Actualización importante";
 "feed.priority.normal" = "Actualización";
@@ -103,7 +102,6 @@
 "feed.full_top_stories" = "Historias destacadas completas";
 "feed.important_updates" = "Actualizaciones importantes";
 "feed.view_all" = "Ver todo";
-"feed.open_x_hint" = "Abrir la publicación original en X";
 
 /* Spend tiles & extra usage (OpenUsage-style) */
 "usage.spend_today" = "Hoy";
@@ -182,7 +180,6 @@
 "datasource.diagnostics_title" = "Diagnóstico de la última actualización";
 "datasource.feed_active" = "Filtra automáticamente en segundo plano novedades de cuota, lanzamientos y estado del servicio";
 "datasource.feed_name" = "Novedades de IA seleccionadas";
-"datasource.feed_waiting" = "Esperando la sincronización en segundo plano del contenido seleccionado";
 "datasource.healthy" = "Correcto";
 "datasource.key_saved_placeholder" = "Guardada (pega una clave nueva para reemplazarla)";
 "datasource.credential_authorization_placeholder" = "Se requiere autorización (vuelve a pegarla para reparar)";
@@ -205,9 +202,6 @@
 "devices.os_version" = "Versión del sistema";
 "devices.this_mac" = "Este Mac";
 "devices.this_mac_subtitle" = "El dispositivo supervisado actualmente";
-"feed.allow_notifications" = "Permitir notificaciones";
-"feed.curated.api_error" = "Fuente seleccionada de TokenRemain %1$d: %2$@";
-"feed.curated.invalid_response" = "La fuente seleccionada de TokenRemain devolvió datos no reconocibles";
 "feed.empty_message" = "Las novedades que merezcan tu atención aparecerán aquí automáticamente.";
 "feed.empty_title" = "Sin novedades importantes";
 "feed.important_subtitle" = "Prioridad a cuota, precios, lanzamientos y estado del servicio";
@@ -216,22 +210,13 @@
 "feed.more_title" = "Más de interés";
 "feed.notification.title_major_update" = "TokenRemain · Actualización importante de IA";
 "feed.notification.title_token" = "TokenRemain · Actualización de Token / cuota";
-"feed.notification_auth_failed" = "Falló el permiso de notificaciones: %1$@";
 "feed.notifications" = "Notificaciones";
 "feed.notify_accessibility" = "Notificaciones de novedades importantes";
-"feed.notify_denied" = "El sistema ha denegado las notificaciones; actívalas en Ajustes del Sistema";
 "feed.notify_off" = "Las notificaciones están desactivadas";
 "feed.notify_on_desc" = "Los reinicios de cuota y las novedades importantes llegan como notificaciones del sistema";
-"feed.notify_prompt" = "Permite las notificaciones para enterarte al momento de los cambios importantes";
-"feed.notify_title" = "Avisos de novedades importantes";
-"feed.notify_unknown" = "Estado de notificaciones desconocido";
-"feed.post_accessibility" = "%1$@: %2$@";
-"feed.rotating_refresh_failed" = "Falló la actualización del nivel secundario: %1$@";
 "feed.section_subtitle" = "Novedades seleccionadas directamente relevantes para tu cuota y tu flujo de trabajo";
-"feed.source.curated" = "Fuente seleccionada de TokenRemain · contenido revisado";
 "feed.syncing_message" = "Filtrando lo que afecta directamente a tu cuota y a tu flujo de trabajo.";
 "feed.syncing_title" = "Sincronizando novedades seleccionadas";
-"feed.trending_accessibility" = "Tendencia n.º %1$d, %2$@: %3$@";
 "feed.trending_loading" = "Captando tendencias…";
 "feed.trending_subtitle" = "Lo más relevante ahora mismo";
 "feed.update_unavailable" = "Las novedades seleccionadas no se pueden actualizar ahora; la app lo reintentará en segundo plano.";

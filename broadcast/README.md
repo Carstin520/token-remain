@@ -109,6 +109,6 @@ npx wrangler deploy
 ```
 
 After deployment, use the Worker HTTPS origin as
-`TOKENREMAIN_BROADCAST_BASE_URL` for the Apple builds. Production releases must
+`TOKENREMAIN_BROADCAST_BASE_URL` for the client builds. Production releases must
 also use APNs-enabled provisioning profiles matching
 `com.jamesli.usagedock` and `com.jamesli.tokenremain`.

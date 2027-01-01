@@ -21,7 +21,6 @@ VERSIONED_DMG="$OUTPUT_DIR/TokenRemain-$VERSION-$BUILD.dmg"
 PROFILE="${USAGEDOCK_SYNC_PROVISIONING_PROFILE:-}"
 IDENTITY="${USAGEDOCK_SYNC_SIGNING_IDENTITY:-}"
 NOTARY_PROFILE="${TOKENREMAIN_NOTARYTOOL_PROFILE:-}"
-BROADCAST_BASE_URL="${TOKENREMAIN_BROADCAST_BASE_URL:-https://api.tokenremain.com}"
 IDENTITY_COMMON_NAME=""
 VERIFY_WORK_DIR=""
 VERIFICATION_APP=""
@@ -76,10 +75,6 @@ resolve_signing_common_name() {
 }
 
 require_signing_inputs() {
-  if [[ "$BROADCAST_BASE_URL" != https://* ]]; then
-    echo "TOKENREMAIN_BROADCAST_BASE_URL must be the deployed HTTPS Worker origin." >&2
-    exit 1
-  fi
   if [[ ! -r "$PROFILE" ]]; then
     echo "USAGEDOCK_SYNC_PROVISIONING_PROFILE must point to the Apple-issued Developer ID provisioning profile." >&2
     exit 1
@@ -101,7 +96,6 @@ verify_app() {
   entitlements="$(mktemp "${TMPDIR:-/tmp}/tokenremain-release-entitlements.XXXXXX")"
 
   /usr/bin/codesign --verify --deep --strict "$app"
-  [[ "$(/usr/libexec/PlistBuddy -c 'Print :TokenRemainBroadcastBaseURL' "$app/Contents/Info.plist")" == "$BROADCAST_BASE_URL" ]]
   [[ "$(/usr/libexec/PlistBuddy -c 'Print :SUFeedURL' "$app/Contents/Info.plist")" == "https://github.com/Carstin520/token-remain/releases/latest/download/appcast.xml" ]]
   [[ -n "$(/usr/libexec/PlistBuddy -c 'Print :SUPublicEDKey' "$app/Contents/Info.plist")" ]]
   [[ "$(/usr/libexec/PlistBuddy -c 'Print :SUEnableAutomaticChecks' "$app/Contents/Info.plist")" == "false" ]]
@@ -252,7 +246,6 @@ build_app() {
   USAGEDOCK_SYNC_PROVISIONING_PROFILE="$PROFILE" \
   USAGEDOCK_SYNC_SIGNING_IDENTITY="$IDENTITY" \
   USAGEDOCK_ARCHIVE_DIR="$OUTPUT_DIR" \
-  TOKENREMAIN_BROADCAST_BASE_URL="$BROADCAST_BASE_URL" \
     "$ROOT_DIR/script/build_and_run.sh" --archive
   verify_app "$APP"
   rm -f "$ZIP"

@@ -3,6 +3,29 @@
 All notable product changes are recorded here. TokenRemain uses Semantic
 Versioning for public releases.
 
+## Unreleased
+
+### Removed
+
+- Remove the AI Feed from the Mac app: the Dashboard page, the Trending card on
+  Overview, the menu bar panel's card, its notifications and its network
+  requests. The Windows app keeps its feed.
+
+### Changed
+
+- Release the Dashboard, the floating window and, on macOS 14 and 15, the menu
+  bar panel when they close, and return freed memory after each background
+  refresh. The Dashboard reopens where it was on screen.
+- Stay in the menu bar when macOS starts TokenRemain at login, instead of
+  opening the Dashboard.
+
+### Fixed
+
+- Stop memory from growing by about 1 MB every half hour while Claude usage is
+  read through the Keychain. TokenRemain checked the access rules of Claude
+  Code's Keychain item on every refresh, and macOS leaks memory on each check;
+  it now checks again only when the item changes.
+
 ## 1.5.4 (build 51) — 2026-12-14
 
 ### Fixed

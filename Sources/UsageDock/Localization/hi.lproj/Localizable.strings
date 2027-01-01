@@ -1,5 +1,4 @@
 "widget.local_usage" = "आज का स्थानीय उपयोग";
-"widget.ai_feed" = "AI फ़ीड";
 "usage.api_cost" = "API लागत";
 "nav.group.monitor" = "निगरानी";
 "nav.group.system" = "सिस्टम";
@@ -31,11 +30,6 @@
 "risk.summary.high" = "कोटा लगभग समाप्त है। सावधानी से उपयोग करें या रीसेट की प्रतीक्षा करें।";
 "risk.summary.unknown" = "अभी आधिकारिक कोटा स्नैपशॉट नहीं है। स्वतः पुनः प्रयास होगा।";
 "risk.summary.projected_runout" = "%1$@ %2$@ के %3$@ में, आधिकारिक रीसेट से पहले समाप्त होने का अनुमान है। उपयोग घटाएँ या प्रदाता बदलें।";
-"feed.tier.primary" = "प्राथमिक";
-"feed.tier.rotating" = "द्वितीयक";
-"feed.priority.token" = "कोटा / Token";
-"feed.priority.update" = "महत्वपूर्ण अपडेट";
-"feed.priority.normal" = "अपडेट";
 "duration.days_hours_minutes" = "%1$d दि %2$d घं %3$d मि";
 "duration.days_hours" = "%1$d दि %2$d घं";
 "duration.hours_minutes" = "%1$d घं %2$d मि";
@@ -89,13 +83,6 @@
 "usage.provider_accessibility" = "%1$@, API लागत %2$@, %3$@ tokens";
 "quota.loading_official" = "आधिकारिक कोटा पढ़ा जा रहा है…";
 "quota.login_recovery_hint" = "लॉगिन नहीं मिला; लॉग इन करने पर डेटा अपने आप वापस आ जाएगा";
-"feed.updating" = "अपडेट हो रहा है";
-"feed.item_count" = "%d आइटम";
-"feed.filtering" = "ध्यान देने योग्य अपडेट खोजे जा रहे हैं…";
-"feed.full_top_stories" = "पूरी प्रमुख खबरें";
-"feed.important_updates" = "महत्वपूर्ण अपडेट";
-"feed.view_all" = "सभी देखें";
-"feed.open_x_hint" = "X पर मूल पोस्ट खोलें";
 
 /* Spend tiles & extra usage (OpenUsage-style) */
 "usage.spend_today" = "आज";

@@ -16,7 +16,6 @@ final class DashboardNavigator: ObservableObject {
 /// Settings; Trends and Devices render honest empty states.
 struct DashboardView: View {
     @ObservedObject var store: UsageStore
-    @ObservedObject var feedStore: AIFeedStore
     @ObservedObject var launchAtLogin: LaunchAtLoginManager
     @ObservedObject var navigator: DashboardNavigator
     @ObservedObject var visibility: DashboardVisibility
@@ -24,8 +23,8 @@ struct DashboardView: View {
     @ObservedObject var preferences: PreferencesStore = .shared
     @ObservedObject private var appUpdater = AppUpdateController.shared
     @State private var limitsReorderInteraction = DirectReorderInteraction<ProviderQuota.Provider>()
-    /// One per window session: `DashboardWindowRoot` rebuilds this view each
-    /// time the window opens, so the entrance plays on opening, not on every
+    /// One per window session: this view is rebuilt each time the window
+    /// opens, so the entrance plays on opening, not on every
     /// sidebar switch.
     @State private var pageEntrance = PageEntranceLedger()
 #if TOKENREMAIN_CLOUD_SYNC
@@ -434,11 +433,8 @@ struct DashboardView: View {
                 onRetryCCUsage: {
                     Task { await store.refresh(forceCCUsage: true, forceClaude: false) }
                 },
-                feedStore: feedStore,
                 errorMessage: store.errorMessage
             )
-        case .aiFeed:
-            AIFeedSection(store: feedStore)
         case .limits:
             LimitsSection(
                 insights: insights,
@@ -469,7 +465,6 @@ struct DashboardView: View {
             DataSourcesSection(
                 store: store,
                 insights: insights,
-                feedStore: feedStore,
                 errorMessage: store.errorMessage
             )
         case .settings:

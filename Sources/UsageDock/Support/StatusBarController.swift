@@ -84,7 +84,6 @@ enum StatusBarPresentation {
 @MainActor
 final class StatusBarController: NSObject {
     private let store: UsageStore
-    private let feedStore: AIFeedStore
     private let launchAtLogin: LaunchAtLoginManager
     private let popoverLayout = PopoverLayoutStore()
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -92,18 +91,33 @@ final class StatusBarController: NSObject {
     /// fixed vibrant backdrop cannot flatten Frosted and Clear into one look.
     private let popover = NSPopover()
     private var cancellables = Set<AnyCancellable>()
-    private lazy var dashboardController = DashboardWindowController(
-        store: store,
-        feedStore: feedStore,
-        launchAtLogin: launchAtLogin,
-        onBecameVisible: { [weak self] in
-            self?.refreshVisibleSurface()
-        }
-    )
-    private lazy var floatingWidgetController: FloatingWidgetWindowController = {
+    /// Exists only while the Dashboard window is open.
+    private var dashboardController: DashboardWindowController?
+
+    private func makeDashboardController() -> DashboardWindowController {
+        if let dashboardController { return dashboardController }
+        let controller = DashboardWindowController(
+            store: store,
+            launchAtLogin: launchAtLogin,
+            onBecameVisible: { [weak self] in
+                self?.refreshVisibleSurface()
+            },
+            onClosed: { [weak self] in
+                self?.dashboardController = nil
+                BackgroundMemory.trimAfterClosingSurface()
+            }
+        )
+        dashboardController = controller
+        return controller
+    }
+
+    /// Exists only while the floating widget is switched on.
+    private var floatingWidgetController: FloatingWidgetWindowController?
+
+    private func makeFloatingWidgetController() -> FloatingWidgetWindowController {
+        if let floatingWidgetController { return floatingWidgetController }
         let controller = FloatingWidgetWindowController(
             store: store,
-            feedStore: feedStore,
             launchAtLogin: launchAtLogin,
             layout: popoverLayout,
             onOpenDashboard: { [weak self] section in
@@ -116,11 +130,10 @@ final class StatusBarController: NSObject {
         controller.onUserClose = {
             PreferencesStore.shared.setFloatingWidgetEnabled(false)
         }
+        floatingWidgetController = controller
         return controller
-    }()
+    }
 
-    private var floatingControllerCreated = false
-    private var dashboardCreated = false
     /// 上一次真正应用到菜单栏/Dock 的显示内容指纹与 Dock 图标内容键。
     private var lastStatusFingerprint: String?
     private var lastDockIconKey: String?
@@ -132,13 +145,11 @@ final class StatusBarController: NSObject {
             return liquidGlassPopupController
         }
         let store = self.store
-        let feedStore = self.feedStore
         let launchAtLogin = self.launchAtLogin
         let popoverLayout = self.popoverLayout
         let controller = MenuBarPopupWindowController { onResolvedHeightChange in
             UsageMenuView(
                 store: store,
-                feedStore: feedStore,
                 launchAtLogin: launchAtLogin,
                 layout: popoverLayout,
                 onOpenDashboard: { [weak self] section in
@@ -153,17 +164,18 @@ final class StatusBarController: NSObject {
 
     private func setFloatingWidget(visible: Bool) {
         if visible {
-            floatingControllerCreated = true
+            BackgroundMemory.cancelPendingTrim()
             popoverLayout.prepareForPresentation()
             store.refreshLocalUsage()
-            floatingWidgetController.show()
-        } else if floatingControllerCreated {
-            floatingWidgetController.hide()
+            makeFloatingWidgetController().show()
+        } else if let controller = floatingWidgetController {
+            controller.hide()
+            floatingWidgetController = nil
+            BackgroundMemory.trimAfterClosingSurface()
         }
     }
-    init(store: UsageStore, feedStore: AIFeedStore, launchAtLogin: LaunchAtLoginManager) {
+    init(store: UsageStore, launchAtLogin: LaunchAtLoginManager) {
         self.store = store
-        self.feedStore = feedStore
         self.launchAtLogin = launchAtLogin
         super.init()
 
@@ -174,17 +186,7 @@ final class StatusBarController: NSObject {
         popover.behavior = .transient
         popover.animates = true
         popover.appearance = NSAppearance(named: .darkAqua)
-        popover.contentViewController = NSHostingController(
-            rootView: UsageMenuView(
-                store: store,
-                feedStore: feedStore,
-                launchAtLogin: launchAtLogin,
-                layout: popoverLayout,
-                onOpenDashboard: { [weak self] section in
-                    self?.openDashboard(section)
-                }
-            )
-        )
+        popover.delegate = self
 
         if let button = statusItem.button {
             button.target = self
@@ -199,6 +201,15 @@ final class StatusBarController: NSObject {
         store.objectWillChange
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in self?.updateStatusImage() }
+            .store(in: &cancellables)
+
+        // 一轮刷新静下来、又没有界面开着时,把解析留下的空闲内存还给系统。
+        store.objectWillChange
+            .debounce(for: .seconds(5), scheduler: RunLoop.main)
+            .sink { [weak self] _ in
+                guard let self, !self.isPrimarySurfaceVisible else { return }
+                BackgroundMemory.returnFreedPages()
+            }
             .store(in: &cancellables)
 
         // 追踪集合与菜单栏自选变化(onboarding 确认、额度页增删、设置调整)
@@ -281,11 +292,7 @@ final class StatusBarController: NSObject {
         store.localUsageUIVisibilityProvider = { [weak self] in
             self?.isPrimarySurfaceVisible ?? false
         }
-        feedStore.uiVisibilityProvider = { [weak self] in
-            self?.isPrimarySurfaceVisible ?? false
-        }
         store.start()
-        feedStore.start()
         TrackedProvidersStore.shared.startDetectionMonitoring()
     }
 
@@ -308,15 +315,6 @@ final class StatusBarController: NSObject {
         Task { [weak self] in
             await self?.store.refreshForVisibleSurface()
         }
-        refreshFeedIfStale()
-    }
-
-    /// 界面从不可见转为可见时,Feed 若比轮询间隔旧就补拉一次;
-    /// 后台被门控跳过的轮次由这里衔接。
-    private func refreshFeedIfStale() {
-        Task { [weak self] in
-            await self?.feedStore.refreshIfStale()
-        }
     }
 
     private func openDashboard(_ section: DashboardSection) {
@@ -330,22 +328,26 @@ final class StatusBarController: NSObject {
         } else {
             closeMenuBarPopup()
         }
-        dashboardCreated = true
         store.refreshLocalUsage()
         guard popupWasShown, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else {
-            dashboardController.show(section: section)
+            showDashboardWindow(section)
             return
         }
         // The classic popover's close animation is stepped on the main thread
         // and would freeze under the build, so that path lets it finish first.
         let delay = overlapsFade ? 0 : MotionTiming.popupFadeOut
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
-            self?.dashboardController.show(section: section)
+            self?.showDashboardWindow(section)
         }
     }
 
-    /// 本地用量与 AI Feed 是否正被某个界面展示。仅在这些界面可见时,
-    /// 才值得维持分钟级 ccusage 扫描与 Feed 轮询(Apple 设备同步开启时
+    private func showDashboardWindow(_ section: DashboardSection) {
+        BackgroundMemory.cancelPendingTrim()
+        makeDashboardController().show(section: section)
+    }
+
+    /// 本地用量是否正被某个界面展示。仅在这些界面可见时,
+    /// 才值得维持分钟级 ccusage 扫描(Apple 设备同步开启时
     /// ccusage 另行保持分钟级)。
     ///
     /// 每个 surface 都必须先经过 `SurfaceState`,把"还没建出来"显式说出口。
@@ -354,10 +356,10 @@ final class StatusBarController: NSObject {
     private var isPrimarySurfaceVisible: Bool {
         PrimarySurfaceVisibility.isVisible(
             popup: menuBarPopupState,
-            dashboard: .forWindow(dashboardController.window, created: dashboardCreated),
+            dashboard: .forWindow(dashboardController?.window, created: dashboardController != nil),
             floatingWidget: .forWindow(
-                floatingWidgetController.window,
-                created: floatingControllerCreated
+                floatingWidgetController?.window,
+                created: floatingWidgetController != nil
             )
         )
     }
@@ -376,8 +378,7 @@ final class StatusBarController: NSObject {
     /// Closes an already-created Dashboard for the hidden-idle performance
     /// launch hook. Regular user flows continue to close the native window.
     func closeDashboardForPerformanceMeasurement() {
-        guard dashboardCreated else { return }
-        dashboardController.close()
+        dashboardController?.close()
     }
 
     /// Opens the menu popover for visual QA when launched with
@@ -412,7 +413,7 @@ final class StatusBarController: NSObject {
     }
 
     /// 读弹窗状态绝不允许把弹窗建出来。Liquid Glass 面板是懒建的,没建就是
-    /// `.notCreated`;legacy NSPopover 在 setup() 里就已存在,读它是安全的。
+    /// `.notCreated`;legacy NSPopover 随控制器一起创建(内容在弹出时才建),读它是安全的。
     private var menuBarPopupState: SurfaceState {
         guard usesLiquidGlassPopup else {
             return .created(visible: popover.isShown)
@@ -429,8 +430,26 @@ final class StatusBarController: NSObject {
         if usesLiquidGlassPopup {
             makeLiquidGlassPopupController().show(relativeTo: button)
         } else {
+            BackgroundMemory.cancelPendingTrim()
+            if popover.contentViewController == nil {
+                popover.contentViewController = makePopoverContent()
+            }
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         }
+    }
+
+    /// Built for each presentation and dropped when the popover closes.
+    private func makePopoverContent() -> NSViewController {
+        NSHostingController(
+            rootView: UsageMenuView(
+                store: store,
+                launchAtLogin: launchAtLogin,
+                layout: popoverLayout,
+                onOpenDashboard: { [weak self] section in
+                    self?.openDashboard(section)
+                }
+            )
+        )
     }
 
     private func closeMenuBarPopup() {
@@ -611,6 +630,14 @@ final class StatusBarController: NSObject {
         cell.drawingDrop = ((size - statusFont.capHeight) / 2 * 2).rounded() / 2
         attachment.attachmentCell = cell
         return NSAttributedString(attachment: attachment)
+    }
+}
+
+extension StatusBarController: NSPopoverDelegate {
+    func popoverDidClose(_ notification: Notification) {
+        guard !popover.isShown else { return }
+        popover.contentViewController = nil
+        BackgroundMemory.trimAfterClosingSurface()
     }
 }
 

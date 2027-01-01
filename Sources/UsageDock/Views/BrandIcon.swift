@@ -356,6 +356,11 @@ struct BrandIcon: View {
     /// change an image copy it first (`image(for:size:)`).
     private static let loadedArtwork = NSCache<NSString, NSImage>()
 
+    /// Parsed artwork is reloaded from the bundle on the next use.
+    static func releaseLoadedArtwork() {
+        loadedArtwork.removeAllObjects()
+    }
+
     private static func providerImage(
         _ artwork: Artwork,
         provider: ProviderQuota.Provider

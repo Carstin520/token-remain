@@ -8,7 +8,6 @@ import SwiftUI
 final class PopoverPreviewWindowController: NSWindowController {
     init(
         store: UsageStore,
-        feedStore: AIFeedStore,
         launchAtLogin: LaunchAtLoginManager,
         layout: PopoverLayoutStore,
         onOpenDashboard: @escaping (DashboardSection) -> Void
@@ -16,7 +15,6 @@ final class PopoverPreviewWindowController: NSWindowController {
         let hosting = NSHostingController(
             rootView: UsageMenuView(
                 store: store,
-                feedStore: feedStore,
                 launchAtLogin: launchAtLogin,
                 layout: layout,
                 onOpenDashboard: onOpenDashboard

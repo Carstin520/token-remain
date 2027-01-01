@@ -11,7 +11,6 @@ struct LocalizationTests {
 
     private let requiredKeys = [
         "widget.local_usage",
-        "widget.ai_feed",
         "nav.overview",
         "nav.limits",
         "nav.trends",
@@ -62,14 +61,7 @@ struct LocalizationTests {
         "usage.trend",
         "quota.loading_official",
         "service.antigravity.running_no_quota",
-        "service.antigravity.not_logged_in",
-        "feed.updating",
-        "feed.item_count",
-        "feed.filtering",
-        "feed.full_top_stories",
-        "feed.important_updates",
-        "feed.view_all",
-        "feed.open_x_hint"
+        "service.antigravity.not_logged_in"
     ]
 
     @Test("Every supported locale contains the product-critical UI keys")

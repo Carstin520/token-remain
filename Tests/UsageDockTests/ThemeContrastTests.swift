@@ -103,20 +103,6 @@ struct ThemeContrastTests {
         #expect(contrast(DashboardTheme.danger, DashboardTheme.surface) >= 3.0)
     }
 
-    @Test("Feed priority accents keep information separate from warnings")
-    func feedPrioritySemantics() {
-        let quotaAccent = DashboardTheme.feedAccent(for: .tokenReset)
-        let updateAccent = DashboardTheme.feedAccent(for: .majorUpdate)
-
-        #expect(colorsMatch(quotaAccent, DashboardTheme.information))
-        #expect(colorsMatch(quotaAccent, DashboardTheme.cyan))
-        #expect(!colorsMatch(quotaAccent, DashboardTheme.violet))
-        #expect(!colorsMatch(quotaAccent, DashboardTheme.warning))
-        #expect(colorsMatch(updateAccent, DashboardTheme.violetDim))
-        #expect(contrast(quotaAccent, DashboardTheme.surface) >= 3.0)
-        #expect(contrast(updateAccent, DashboardTheme.surface) >= 3.0)
-    }
-
     /// Filled badges (e.g. HIGH risk) print ink text on the status field — white
     /// fails on the red field (≈2.8:1), so the palette mandates ink. Verify ink
     /// clears WCAG AA text contrast on the warning and danger fills.

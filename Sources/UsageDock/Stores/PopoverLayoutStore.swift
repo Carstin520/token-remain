@@ -31,14 +31,12 @@ enum PopoverWidget: String, CaseIterable, Codable, Identifiable {
     case augment
     case thirdParty
     case localUsage
-    case aiFeed
 
     var id: String { rawValue }
 
     var title: String {
         switch self {
         case .localUsage: return L10n.text("widget.local_usage")
-        case .aiFeed: return L10n.text("widget.ai_feed")
         default: return provider?.displayName ?? rawValue
         }
     }
@@ -60,7 +58,6 @@ enum PopoverWidget: String, CaseIterable, Codable, Identifiable {
         case .opencode: return "terminal"
         case .thirdParty: return "network"
         case .localUsage: return "chart.donut"
-        case .aiFeed: return "newspaper"
         default: return "square.grid.2x2"
         }
     }
@@ -69,7 +66,7 @@ enum PopoverWidget: String, CaseIterable, Codable, Identifiable {
         self != .localUsage
     }
 
-    /// 挂件对应的额度 provider;本地用量与 AI Feed 挂件为 nil。
+    /// 挂件对应的额度 provider;本地用量挂件为 nil。
     var provider: ProviderQuota.Provider? {
         switch self {
         case .claude: return .claude
@@ -100,7 +97,7 @@ enum PopoverWidget: String, CaseIterable, Codable, Identifiable {
         case .factory: return .factory
         case .augment: return .augment
         case .thirdParty: return .thirdParty
-        case .localUsage, .aiFeed: return nil
+        case .localUsage: return nil
         }
     }
 }
@@ -118,7 +115,7 @@ final class PopoverLayoutStore: ObservableObject {
         .grok, .grokBot, .openrouter, .antigravity, .opencode, .zai, .zaiTeam,
         .deepseek, .kimi, .minimax, .mimo, .alibabaTokenPlan, .qoder, .kiro, .volcengine, .ollama,
         .muse, .museCode, .amp, .factory, .augment, .thirdParty,
-        .localUsage, .aiFeed
+        .localUsage
     ]
     /// 首次出现时默认隐藏的挂件:主流三家之外的 provider 面向少数用户,
     /// 通过 "+" 菜单一键添加,不给其他用户增加弹窗长度。
@@ -132,6 +129,11 @@ final class PopoverLayoutStore: ObservableObject {
     @Published private(set) var hiddenWidgets: Set<PopoverWidget>
     @Published private(set) var pinnedWidgets: Set<PopoverWidget>
     @Published private(set) var expandedWidgets: Set<PopoverWidget>
+
+    /// The popup's last measured content height. Its view is rebuilt for every
+    /// opening and starts from this, so the popup does not open at a default
+    /// height and then jump.
+    var lastContentHeight: CGFloat = 700
 
     private let defaults: UserDefaults
 

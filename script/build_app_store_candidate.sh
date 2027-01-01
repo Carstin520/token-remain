@@ -12,7 +12,6 @@ BASELINE_EXECUTABLE="UsageDockProviderAuditBaseline"
 CANDIDATE_EXECUTABLE="UsageDockAppStoreCandidate"
 ENTITLEMENTS="$ROOT_DIR/Resources/UsageDockAppStoreCandidate.entitlements"
 SIGNING_IDENTITY="${TOKENREMAIN_APP_STORE_SIGNING_IDENTITY:-}"
-BROADCAST_BASE_URL="${TOKENREMAIN_BROADCAST_BASE_URL:-https://api.tokenremain.com}"
 
 export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
 
@@ -43,15 +42,6 @@ stage_bundle() {
   cp "$build_binary" "$app_macos/$executable_name"
   cp "$ROOT_DIR/Resources/Info.plist" "$app_contents/Info.plist"
   /usr/libexec/PlistBuddy -c "Set :CFBundleExecutable $executable_name" "$app_contents/Info.plist"
-  if [[ -n "$BROADCAST_BASE_URL" ]]; then
-    if [[ "$BROADCAST_BASE_URL" != https://* ]]; then
-      echo "TOKENREMAIN_BROADCAST_BASE_URL must use HTTPS." >&2
-      exit 2
-    fi
-    /usr/libexec/PlistBuddy \
-      -c "Add :TokenRemainBroadcastBaseURL string $BROADCAST_BASE_URL" \
-      "$app_contents/Info.plist"
-  fi
   cp "$ROOT_DIR/Sources/UsageDock/Resources/claude.png" "$app_resources/claude.png"
   cp "$ROOT_DIR/Sources/UsageDock/Resources/openai.png" "$app_resources/openai.png"
   cp -R "$ROOT_DIR/Sources/UsageDock/Resources/ProviderIcons" "$app_resources/"

@@ -129,18 +129,8 @@ enum DashboardTheme {
     // MARK: - Semantic content emphasis
 
     /// Product information that deserves attention without implying danger:
-    /// quota changes, token pricing, reset announcements and hot-story rank.
+    /// quota changes, token pricing and reset announcements.
     static let information = cyan
-
-    /// Single source of truth for AI-feed priority chrome across Dashboard,
-    /// Trending and the menu-bar popover.
-    static func feedAccent(for priority: AIFeedPriority) -> Color {
-        switch priority {
-        case .tokenReset: return information
-        case .majorUpdate: return violetDim
-        case .normal: return mutedText
-        }
-    }
 
     // MARK: - Semantic status (conventional green / amber / red)
     // Always paired with a glyph + text label at the call site — never color alone.

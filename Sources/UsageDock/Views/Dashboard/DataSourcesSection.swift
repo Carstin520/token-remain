@@ -7,7 +7,6 @@ import UniformTypeIdentifiers
 struct DataSourcesSection: View {
     @ObservedObject var store: UsageStore
     let insights: UsageInsights
-    @ObservedObject var feedStore: AIFeedStore
     let errorMessage: String?
     @State private var isChoosingTraeDirectory = false
 
@@ -76,8 +75,7 @@ struct DataSourcesSection: View {
                         L10n.text("privacy.local_only"),
                         L10n.text("privacy.readonly_credentials"),
                         L10n.text("privacy.zai_key"),
-                        L10n.text("privacy.cost_estimate"),
-                        L10n.text("privacy.feed_managed")
+                        L10n.text("privacy.cost_estimate")
                     ])
                 }
             }
@@ -89,7 +87,6 @@ struct DataSourcesSection: View {
         case ccusage
         case localAgent(String)
         case traeConfiguration
-        case feed
     }
 
     /// Provider 保留持久化的成功连接历史，同时让当前追踪的手动凭据型
@@ -102,7 +99,6 @@ struct DataSourcesSection: View {
         }
         sources.append(contentsOf: store.localUsageSourceIDs.map(VisibleSource.localAgent))
         sources.append(.traeConfiguration)
-        if feedStore.lastUpdated != nil { sources.append(.feed) }
         return sources
     }
 
@@ -140,13 +136,6 @@ struct DataSourcesSection: View {
                 removableDirectories: Set(store.configuredTraeAgentDirectories.map(\.path)),
                 onChoose: { isChoosingTraeDirectory = true },
                 onRemove: store.removeTraeAgentDirectory
-            )
-        case .feed:
-            SourceHealthRow(
-                name: L10n.text("datasource.feed_name"),
-                detail: feedSourceDetail,
-                healthy: true,
-                capturedAt: feedStore.lastUpdated
             )
         }
     }
@@ -231,12 +220,6 @@ struct DataSourcesSection: View {
 
     private var rowDivider: some View {
         Divider().overlay(DashboardSurface.border).padding(.vertical, 12)
-    }
-
-    private var feedSourceDetail: String {
-        feedStore.lastUpdated == nil
-            ? L10n.text("datasource.feed_waiting")
-            : L10n.text("datasource.feed_active")
     }
 }
 

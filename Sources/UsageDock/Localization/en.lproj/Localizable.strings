@@ -32,7 +32,6 @@
 "risk.summary.unknown" = "No official quota snapshot yet. TokenRemain will retry automatically.";
 "risk.summary.projected_runout" = "%1$@ %2$@ is projected to run out in %3$@, before the official reset. Slow down or switch providers.";
 "feed.tier.primary" = "Primary";
-"feed.tier.rotating" = "Secondary";
 "feed.priority.token" = "Quota / Token";
 "feed.priority.update" = "Major update";
 "feed.priority.normal" = "Update";
@@ -104,7 +103,6 @@
 "feed.full_top_stories" = "Full top stories";
 "feed.important_updates" = "Important updates";
 "feed.view_all" = "View all";
-"feed.open_x_hint" = "Open the original post on X";
 
 /* Spend tiles & extra usage (OpenUsage-style) */
 "usage.spend_today" = "Today";
@@ -177,7 +175,6 @@
 "datasource.diagnostics_title" = "Diagnostics from the last refresh";
 "datasource.feed_active" = "Automatically curates quota, product-launch, and service-status updates in the background";
 "datasource.feed_name" = "Curated AI Feed";
-"datasource.feed_waiting" = "Waiting for the background sync of curated content";
 "datasource.healthy" = "Healthy";
 "datasource.key_saved_placeholder" = "Saved (paste a new key to replace)";
 "datasource.credential_authorization_placeholder" = "Authorization required (paste the key again to repair)";
@@ -201,9 +198,6 @@
 "devices.os_version" = "OS version";
 "devices.this_mac" = "This Mac";
 "devices.this_mac_subtitle" = "The device currently monitored";
-"feed.allow_notifications" = "Allow Notifications";
-"feed.curated.api_error" = "TokenRemain curated feed %1$d: %2$@";
-"feed.curated.invalid_response" = "The TokenRemain curated feed returned unrecognized data";
 "feed.empty_message" = "New items worth your attention will appear here automatically.";
 "feed.empty_title" = "No important updates";
 "feed.important_subtitle" = "Quota, pricing, product launches, and service status first";
@@ -212,22 +206,13 @@
 "feed.more_title" = "More worth watching";
 "feed.notification.title_major_update" = "TokenRemain · Major AI update";
 "feed.notification.title_token" = "TokenRemain · Token / quota update";
-"feed.notification_auth_failed" = "Notification permission failed: %1$@";
 "feed.notifications" = "Notifications";
 "feed.notify_accessibility" = "Important-update notifications";
-"feed.notify_denied" = "Notifications are denied by the system; enable them in System Settings";
 "feed.notify_off" = "Notifications are off";
 "feed.notify_on_desc" = "Quota resets and major updates arrive as system notifications";
-"feed.notify_prompt" = "Allow notifications to hear about important changes right away";
-"feed.notify_title" = "Important-update alerts";
-"feed.notify_unknown" = "Notification status unknown";
-"feed.post_accessibility" = "%1$@: %2$@";
-"feed.rotating_refresh_failed" = "Secondary tier refresh failed: %1$@";
 "feed.section_subtitle" = "Curated updates directly relevant to your quota and workflow";
-"feed.source.curated" = "TokenRemain curated feed · reviewed content";
 "feed.syncing_message" = "Filtering for what directly affects your quota and workflow.";
 "feed.syncing_title" = "Syncing curated updates";
-"feed.trending_accessibility" = "Trending #%1$d, %2$@: %3$@";
 "feed.trending_loading" = "Catching trending updates…";
 "feed.trending_subtitle" = "What matters most right now";
 "feed.update_unavailable" = "The curated feed can't update right now; the app will retry in the background.";

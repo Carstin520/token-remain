@@ -58,8 +58,7 @@
 
 - **只读本机已有凭证**：无需注册账号，无遥测，不刷新第三方 token，不上传凭证。
 - **可选加密同步**：默认关闭；开启后只把白名单字段组成的快照加密写入你自己的 iCloud，供 iPhone、Apple Watch 与桌面小组件显示。
-- **AI 动态与热门**：精选 Anthropic、OpenAI 等官方账号的动态，以单列方式阅读，优先级最高的几条显示在概览页；额度重置与重大更新可推送本机通知。
-- **低能耗**：后台 CPU 比 v1.2.2 降低 95%（[测试方法](docs/performance-v1.2.3.md)），1.5 进一步减少了后台唤醒与内存占用；界面支持简体中文、繁體中文、English、日本語、한국어 等多种语言。
+- **低能耗**：后台 CPU 比 v1.2.2 降低 95%（[测试方法](docs/performance-v1.2.3.md)），1.5 进一步减少了后台唤醒与内存占用；关掉 Dashboard 或弹窗即释放，不留在内存里；界面支持简体中文、繁體中文、English、日本語、한국어 等多种语言。
 
 ## 界面一览
 
@@ -157,7 +156,7 @@ iPhone 版目前为 [TestFlight 公开测试](https://testflight.apple.com/join/
 - **价格与汇率更新不带任何本机数据**：价格表每天至多一次无 body、无参数、无认证头的 GET；只有选择 USD 以外的币种时，才向公开汇率接口发出同样固定的请求。 <sub>🔍 [价格测试](Tests/UsageDockTests/CCUsagePricingServiceTests.swift#L19) · [契约脚本](script/verify_bundled_ccusage_contract.sh#L42) · [汇率源码](Sources/UsageDock/Services/ExchangeRateService.swift)</sub>
 - **同步默认关闭，端到端加密**：开启后，只有白名单字段组成的展示快照在本机 AES-GCM 加密，再写入你自己的 iCloud 私有库。 <sub>🔍 [默认关闭测试](Tests/UsageDockTests/CrossDeviceSyncDefaultsTests.swift#L8) · [字段白名单](Sources/UsageDock/Sync/MobileSnapshotRedactor.swift#L7) · [加密实现](Packages/TokenRemainSyncKit/Sources/TokenRemainSyncKit/EncryptedSyncEnvelope.swift#L66)</sub>
 
-**其他联网行为**（均不携带凭证或用量）：AI 动态从 `api.tokenremain.com` 拉取公开内容，通知默认关闭，开启后才用随机安装 ID 注册推送；服务状态读取 `status.openai.com`、`status.claude.com` 的公开接口；非 USD 显示币种读取 `open.er-api.com` 的公开参考汇率；更新检查读取 GitHub 上签名的 appcast；局域网直连同步监听 TCP 47831，只接受已配对设备。
+**其他联网行为**（均不携带凭证或用量）：服务状态读取 `status.openai.com`、`status.claude.com` 的公开接口；非 USD 显示币种读取 `open.er-api.com` 的公开参考汇率；更新检查读取 GitHub 上签名的 appcast；局域网直连同步监听 TCP 47831，只接受已配对设备。
 
 细节见[隐私政策](https://tokenremain.com/privacy)。
 

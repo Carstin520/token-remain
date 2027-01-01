@@ -58,8 +58,7 @@ Credentials never leave your machine: read-only, never refreshed, never uploaded
 
 - **Reads what's already there**: no account to create, no telemetry, never refreshes third-party tokens, never uploads credentials.
 - **Optional encrypted sync**: off by default; when on, only an allowlisted snapshot is encrypted into your own iCloud for iPhone, Apple Watch and Home Screen widgets.
-- **AI Feed and Trending**: curated posts from Anthropic, OpenAI and other official accounts in a single readable column, the top picks shown on Overview, with local alerts for quota resets and major updates.
-- **Light on energy**: background CPU down 95% vs v1.2.2 ([method](docs/performance-v1.2.3.md)), and 1.5 trims background wake-ups and memory further; interface in English, 简体中文, 繁體中文, 日本語, 한국어 and more.
+- **Light on energy**: background CPU down 95% vs v1.2.2 ([method](docs/performance-v1.2.3.md)), and 1.5 trims background wake-ups and memory further; closing the Dashboard or panel releases it instead of keeping it in memory; interface in English, 简体中文, 繁體中文, 日本語, 한국어 and more.
 
 ## Screenshots
 
@@ -157,7 +156,7 @@ Every claim links to the code or test that backs it:
 - **Price and rate updates carry no local data** — The price table is fetched by at most one GET per day with no body, query string or auth header; only when you pick a currency other than USD does an equally fixed request fetch public reference rates. <sub>🔍 [pricing tests](Tests/UsageDockTests/CCUsagePricingServiceTests.swift#L19) · [contract script](script/verify_bundled_ccusage_contract.sh#L42) · [rates source](Sources/UsageDock/Services/ExchangeRateService.swift)</sub>
 - **Sync is off by default and end-to-end encrypted** — When enabled, only an allowlisted display snapshot is AES-GCM encrypted on your Mac, then written to your own private iCloud database. <sub>🔍 [off-by-default test](Tests/UsageDockTests/CrossDeviceSyncDefaultsTests.swift#L8) · [field allowlist](Sources/UsageDock/Sync/MobileSnapshotRedactor.swift#L7) · [encryption](Packages/TokenRemainSyncKit/Sources/TokenRemainSyncKit/EncryptedSyncEnvelope.swift#L66)</sub>
 
-**Other network activity** (never carries credentials or usage): AI Feed fetches public posts from `api.tokenremain.com`; notifications are off by default and register a random install ID only when enabled. Service status reads the public endpoints of `status.openai.com` and `status.claude.com`. A non-USD display currency reads public reference rates from `open.er-api.com`. Update checks read a signed appcast on GitHub. Direct LAN sync listens on TCP 47831 and accepts only paired devices.
+**Other network activity** (never carries credentials or usage): service status reads the public endpoints of `status.openai.com` and `status.claude.com`. A non-USD display currency reads public reference rates from `open.er-api.com`. Update checks read a signed appcast on GitHub. Direct LAN sync listens on TCP 47831 and accepts only paired devices.
 
 Details in the [privacy policy](https://tokenremain.com/privacy).
 

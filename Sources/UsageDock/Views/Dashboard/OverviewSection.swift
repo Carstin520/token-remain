@@ -13,7 +13,6 @@ struct OverviewSection: View {
     let localUsageStatus: UsageStore.LocalUsageStatus
     let isCCUsageRefreshing: Bool
     let onRetryCCUsage: () -> Void
-    @ObservedObject var feedStore: AIFeedStore
     @ObservedObject var preferences: PreferencesStore = .shared
     @ObservedObject private var currencyStore = CurrencyStore.shared
     /// Observed so a plan chosen on the subscription card also changes the
@@ -35,7 +34,7 @@ struct OverviewSection: View {
                         cost: costCell
                     )
 
-                    mainRow(now: context.date, windows: QuotaWindowsPanel(
+                    mainRow(windows: QuotaWindowsPanel(
                         groups: QuotaWindowTable.groups(
                             quotas: insights.quotas,
                             notices: notices,
@@ -59,28 +58,17 @@ struct OverviewSection: View {
 
     /// The window table spans the canvas and is exactly as tall as the
     /// tracked apps need, so one or two apps make a short band instead of a
-    /// half-empty column. Today's usage and the trending stories share the
-    /// row below at one height; narrower than `cardRowWidth` they stack.
-    private static let cardRowWidth: CGFloat = 640
-
-    private func mainRow(now: Date, windows: QuotaWindowsPanel) -> some View {
+    /// half-empty column. Today's usage sits below it at its natural height.
+    private func mainRow(windows: QuotaWindowsPanel) -> some View {
         let usage = UsageCostCompositionCard(
             insights: insights,
             localUsageStatus: localUsageStatus,
             isRefreshing: isCCUsageRefreshing,
             onRetry: onRetryCCUsage
         )
-        let trending = TrendingStoriesCard(posts: feedStore.topStories, now: now)
         return VStack(spacing: DashboardOverviewLayout.gridSpacing) {
             windows
-            // Side by side at the taller card's height, so the row ends on
-            // one line whatever today's usage or the feed holds; stacked when
-            // narrower. One copy of each card either way.
-            AdaptiveRowLayout(minimumWidth: Self.cardRowWidth, spacing: DashboardOverviewLayout.gridSpacing) {
-                usage
-                trending
-            }
-            .environment(\.overviewPanelFillsHeight, true)
+            usage.environment(\.overviewPanelFillsHeight, true)
         }
     }
 

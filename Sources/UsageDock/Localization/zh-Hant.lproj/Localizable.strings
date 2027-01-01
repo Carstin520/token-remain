@@ -32,7 +32,6 @@
 "risk.summary.unknown" = "尚未讀取官方額度快照，稍後會自動重試。";
 "risk.summary.projected_runout" = "%1$@ %2$@ 視窗依目前平均節奏預計在 %3$@ 後用盡，早於官方重置。建議放慢或切換服務商。";
 "feed.tier.primary" = "第一層級";
-"feed.tier.rotating" = "第二層級";
 "feed.priority.token" = "額度 / Token";
 "feed.priority.update" = "重大更新";
 "feed.priority.normal" = "動態";
@@ -104,7 +103,6 @@
 "feed.full_top_stories" = "熱門內容全文";
 "feed.important_updates" = "精選重要動態";
 "feed.view_all" = "查看全部";
-"feed.open_x_hint" = "在 X 開啟原始貼文";
 
 /* Spend tiles & extra usage (OpenUsage-style) */
 "usage.spend_today" = "今日";
@@ -186,7 +184,6 @@
 "datasource.diagnostics_title" = "最近一次重新整理的診斷資訊";
 "datasource.feed_active" = "背景自動篩選額度、產品發布與服務狀態更新";
 "datasource.feed_name" = "AI 精選動態";
-"datasource.feed_waiting" = "等待背景同步精選內容";
 "datasource.healthy" = "正常";
 "datasource.key_saved_placeholder" = "已儲存（貼上新 Key 即可替換）";
 "datasource.credential_authorization_placeholder" = "需要授權（再次貼上憑證可修復）";
@@ -209,9 +206,6 @@
 "devices.os_version" = "系統版本";
 "devices.this_mac" = "這台 Mac";
 "devices.this_mac_subtitle" = "目前受監測的裝置";
-"feed.allow_notifications" = "允許通知";
-"feed.curated.api_error" = "TokenRemain 精選來源 %1$d：%2$@";
-"feed.curated.invalid_response" = "TokenRemain 精選來源回傳了無法識別的資料";
 "feed.empty_message" = "有值得關注的新訊息時會自動出現在這裡。";
 "feed.empty_title" = "暫無重要動態";
 "feed.important_subtitle" = "額度、價格、產品發布與服務狀態優先";
@@ -220,22 +214,13 @@
 "feed.more_title" = "更多值得關注";
 "feed.notification.title_major_update" = "TokenRemain · AI 重大更新";
 "feed.notification.title_token" = "TokenRemain · Token / 額度更新";
-"feed.notification_auth_failed" = "通知授權失敗：%1$@";
 "feed.notifications" = "通知";
 "feed.notify_accessibility" = "重要動態通知";
-"feed.notify_denied" = "通知已被系統拒絕，請到「系統設定」中開啟";
 "feed.notify_off" = "通知已關閉";
 "feed.notify_on_desc" = "額度重置與重大更新會透過系統通知提醒";
-"feed.notify_prompt" = "允許通知後，重要變化會第一時間提醒";
-"feed.notify_title" = "重要動態提醒";
-"feed.notify_unknown" = "通知狀態未知";
-"feed.post_accessibility" = "%1$@：%2$@";
-"feed.rotating_refresh_failed" = "第二層級重新整理失敗：%1$@";
 "feed.section_subtitle" = "與你的額度和工作流程直接相關的精選更新";
-"feed.source.curated" = "TokenRemain 精選來源 · 已審核內容";
 "feed.syncing_message" = "正在篩選與你的額度和工作流程直接相關的資訊。";
 "feed.syncing_title" = "正在同步精選動態";
-"feed.trending_accessibility" = "熱門第 %1$d 則，%2$@：%3$@";
 "feed.trending_loading" = "正在捕捉熱門動態…";
 "feed.trending_subtitle" = "此刻最值得關注";
 "feed.update_unavailable" = "精選動態暫時無法更新，App 會在背景自動重試。";

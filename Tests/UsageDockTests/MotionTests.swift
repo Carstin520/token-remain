@@ -30,13 +30,6 @@ struct MotionTests {
         #expect(!MinimumSizeShieldLayout.isMinimumQuery(.unspecified))
     }
 
-    @Test("Overview cards sit side by side from the row width, stacked below it")
-    func adaptiveRowThreshold() {
-        #expect(AdaptiveRowLayout.isRow(width: 640, minimum: 640))
-        #expect(AdaptiveRowLayout.isRow(width: 1100, minimum: 640))
-        #expect(!AdaptiveRowLayout.isRow(width: 639, minimum: 640))
-    }
-
     @Test("The Dashboard animates in only when it was not already on screen")
     func dashboardOpenRule() {
         #expect(DashboardWindowController.opensWithAnimation(wasOnScreen: false, reduceMotion: false))

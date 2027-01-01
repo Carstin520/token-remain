@@ -5,7 +5,6 @@ dist/
 dist-app-store-candidate/
 dist-release/
 UsageDock.app/
-Config/UsageDockFeed.local.plist
 design/token-remain-logo-gallery/
 broadcast/.dev.vars
 broadcast/.wrangler/

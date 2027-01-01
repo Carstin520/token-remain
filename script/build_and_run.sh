@@ -6,7 +6,6 @@ PRODUCT_NAME="UsageDock"
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DIST_DIR="$ROOT_DIR/dist"
 INSTALL_DIR="${USAGEDOCK_INSTALL_DIR:-/Users/jamesli/Applications}"
-BROADCAST_BASE_URL="${TOKENREMAIN_BROADCAST_BASE_URL:-https://api.tokenremain.com}"
 # A stable signature lets macOS retain the user's "Always Allow" choice for
 # the Claude Code keychain item across UsageDock rebuilds.
 SIGNING_IDENTITY="${USAGEDOCK_SIGNING_IDENTITY:-}"
@@ -586,16 +585,6 @@ cp "$ROOT_DIR/Resources/Info.plist" "$APP_CONTENTS/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier $BUNDLE_ID" "$APP_CONTENTS/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleName $APP_NAME" "$APP_CONTENTS/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName $APP_NAME" "$APP_CONTENTS/Info.plist"
-if [[ -n "$BROADCAST_BASE_URL" ]]; then
-  if [[ "$BROADCAST_BASE_URL" != https://* && "$BROADCAST_BASE_URL" != http://localhost* \
-    && "$BROADCAST_BASE_URL" != http://127.0.0.1* ]]; then
-    echo "TOKENREMAIN_BROADCAST_BASE_URL must use HTTPS (localhost HTTP is allowed for development)." >&2
-    exit 2
-  fi
-  /usr/libexec/PlistBuddy \
-    -c "Add :TokenRemainBroadcastBaseURL string $BROADCAST_BASE_URL" \
-    "$APP_CONTENTS/Info.plist"
-fi
 cp "$ROOT_DIR/Sources/UsageDock/Resources/claude.png" "$APP_RESOURCES/claude.png"
 # Model-vendor marks on multi-vendor pool rows (ModelVendorIcon).
 cp "$ROOT_DIR/Sources/UsageDock/Resources/openai.png" "$APP_RESOURCES/openai.png"

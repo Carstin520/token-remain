@@ -1,6 +1,6 @@
 # UsageDock Curated Feed Contract
 
-X API 凭证和内容筛选全部留在 TokenRemain Broadcast Worker。Apple 客户端只读取公开结果，不直接调用 X API，也没有用户填写 X Token 的入口。
+X API 凭证和内容筛选全部留在 TokenRemain Broadcast Worker。Mac 版已移除 AI 动态，不再请求这里；其余客户端只读取公开结果，不直接调用 X API，也没有用户填写 X Token 的入口。
 
 服务端收集规则：
 
@@ -11,8 +11,7 @@ X API 凭证和内容筛选全部留在 TokenRemain Broadcast Worker。Apple 客
 客户端默认使用不含凭证的生产广播根地址
 `https://api.tokenremain.com`，并支持以下覆盖入口：
 
-- macOS：构建环境变量 `TOKENREMAIN_BROADCAST_BASE_URL`
-- 运行时读取的 Info.plist 键：`TokenRemainBroadcastBaseURL`
+- Windows：环境变量 `TOKENREMAIN_BROADCAST_BASE_URL`
 
 ## 官网 DMG 下载统计
 

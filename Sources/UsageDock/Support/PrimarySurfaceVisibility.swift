@@ -36,10 +36,10 @@ enum SurfaceState: Equatable {
     }
 }
 
-/// Are local usage and the AI Feed currently on screen anywhere?
+/// Is local usage currently on screen anywhere?
 ///
 /// Only while one of these surfaces is visible is it worth sustaining
-/// minute-level ccusage scans and Feed polling.
+/// minute-level ccusage scans.
 enum PrimarySurfaceVisibility {
     static func isVisible(
         popup: SurfaceState,

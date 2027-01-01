@@ -1,5 +1,4 @@
 "widget.local_usage" = "Utilisation locale du jour";
-"widget.ai_feed" = "Fil IA";
 "usage.api_cost" = "Coût API";
 "nav.group.monitor" = "SUIVI";
 "nav.group.system" = "SYSTÈME";
@@ -31,11 +30,6 @@
 "risk.summary.high" = "Le quota est presque épuisé. Utilisez-le avec prudence ou attendez la réinitialisation.";
 "risk.summary.unknown" = "Aucun instantané officiel pour le moment. Une nouvelle tentative sera automatique.";
 "risk.summary.projected_runout" = "%1$@ %2$@ devrait être épuisé dans %3$@, avant la réinitialisation officielle. Ralentissez ou changez de fournisseur.";
-"feed.tier.primary" = "Principal";
-"feed.tier.rotating" = "Secondaire";
-"feed.priority.token" = "Quota / Token";
-"feed.priority.update" = "Mise à jour majeure";
-"feed.priority.normal" = "Actualité";
 "duration.days_hours_minutes" = "%1$d j %2$d h %3$d min";
 "duration.days_hours" = "%1$d j %2$d h";
 "duration.hours_minutes" = "%1$d h %2$d min";
@@ -89,13 +83,6 @@
 "usage.provider_accessibility" = "%1$@, coût API %2$@, %3$@ tokens";
 "quota.loading_official" = "Lecture du quota officiel…";
 "quota.login_recovery_hint" = "Aucune connexion détectée ; connectez-vous pour restaurer automatiquement les données";
-"feed.updating" = "Mise à jour";
-"feed.item_count" = "%d éléments";
-"feed.filtering" = "Recherche des nouveautés pertinentes…";
-"feed.full_top_stories" = "Articles à la une complets";
-"feed.important_updates" = "Mises à jour importantes";
-"feed.view_all" = "Tout afficher";
-"feed.open_x_hint" = "Ouvrir la publication d’origine sur X";
 
 /* Spend tiles & extra usage (OpenUsage-style) */
 "usage.spend_today" = "Aujourd'hui";

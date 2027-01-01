@@ -1,5 +1,4 @@
 "widget.local_usage" = "Bugünkü yerel kullanım";
-"widget.ai_feed" = "Yapay zekâ akışı";
 "usage.api_cost" = "API maliyeti";
 "nav.group.monitor" = "İZLEME";
 "nav.group.system" = "SİSTEM";
@@ -31,11 +30,6 @@
 "risk.summary.high" = "Kota neredeyse tükendi. Dikkatli kullanın veya sıfırlamayı bekleyin.";
 "risk.summary.unknown" = "Henüz resmî kota anlık görüntüsü yok. Otomatik olarak yeniden denenecek.";
 "risk.summary.projected_runout" = "%1$@ %2$@ resmî sıfırlamadan önce, %3$@ içinde tükenecek. Kullanımı azaltın veya sağlayıcıyı değiştirin.";
-"feed.tier.primary" = "Birincil";
-"feed.tier.rotating" = "İkincil";
-"feed.priority.token" = "Kota / Token";
-"feed.priority.update" = "Önemli güncelleme";
-"feed.priority.normal" = "Güncelleme";
 "duration.days_hours_minutes" = "%1$d g %2$d sa %3$d dk";
 "duration.days_hours" = "%1$d g %2$d sa";
 "duration.hours_minutes" = "%1$d sa %2$d dk";
@@ -89,13 +83,6 @@
 "usage.provider_accessibility" = "%1$@, API maliyeti %2$@, %3$@ tokens";
 "quota.loading_official" = "Resmî kota okunuyor…";
 "quota.login_recovery_hint" = "Oturum açma algılanmadı; verilerin otomatik olarak geri gelmesi için giriş yapın";
-"feed.updating" = "Güncelleniyor";
-"feed.item_count" = "%d öğe";
-"feed.filtering" = "Dikkate değer güncellemeler aranıyor…";
-"feed.full_top_stories" = "Öne çıkanların tamamı";
-"feed.important_updates" = "Önemli güncellemeler";
-"feed.view_all" = "Tümünü göster";
-"feed.open_x_hint" = "X'teki özgün gönderiyi aç";
 
 /* Spend tiles & extra usage (OpenUsage-style) */
 "usage.spend_today" = "Bugün";

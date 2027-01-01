@@ -1,5 +1,4 @@
 "widget.local_usage" = "Mức dùng cục bộ hôm nay";
-"widget.ai_feed" = "Bảng tin AI";
 "usage.api_cost" = "Chi phí API";
 "nav.group.monitor" = "GIÁM SÁT";
 "nav.group.system" = "HỆ THỐNG";
@@ -31,11 +30,6 @@
 "risk.summary.high" = "Hạn mức sắp cạn. Hãy dùng cẩn thận hoặc chờ đặt lại.";
 "risk.summary.unknown" = "Chưa có ảnh chụp hạn mức chính thức. Ứng dụng sẽ tự thử lại.";
 "risk.summary.projected_runout" = "%1$@ %2$@ dự kiến cạn sau %3$@, trước lần đặt lại chính thức. Hãy giảm mức dùng hoặc đổi nhà cung cấp.";
-"feed.tier.primary" = "Chính";
-"feed.tier.rotating" = "Phụ";
-"feed.priority.token" = "Hạn mức / Token";
-"feed.priority.update" = "Cập nhật quan trọng";
-"feed.priority.normal" = "Cập nhật";
 "duration.days_hours_minutes" = "%1$d ngày %2$d giờ %3$d phút";
 "duration.days_hours" = "%1$d ngày %2$d giờ";
 "duration.hours_minutes" = "%1$d giờ %2$d phút";
@@ -89,13 +83,6 @@
 "usage.provider_accessibility" = "%1$@, chi phí API %2$@, %3$@ tokens";
 "quota.loading_official" = "Đang đọc hạn mức chính thức…";
 "quota.login_recovery_hint" = "Không phát hiện đăng nhập; hãy đăng nhập để dữ liệu tự động khôi phục";
-"feed.updating" = "Đang cập nhật";
-"feed.item_count" = "%d mục";
-"feed.filtering" = "Đang tìm các cập nhật đáng chú ý…";
-"feed.full_top_stories" = "Toàn bộ tin nổi bật";
-"feed.important_updates" = "Cập nhật quan trọng";
-"feed.view_all" = "Xem tất cả";
-"feed.open_x_hint" = "Mở bài đăng gốc trên X";
 
 /* Spend tiles & extra usage (OpenUsage-style) */
 "usage.spend_today" = "Hôm nay";

@@ -1,5 +1,7 @@
 # Overview usage + trending UI specification
 
+> Historical: the Trending card and the AI Feed have been removed from the Mac app.
+
 ## Product goal
 
 Make the Overview denser without losing meaning:

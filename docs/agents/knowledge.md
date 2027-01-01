@@ -60,6 +60,7 @@ Lane B 比较这些基线与上游当前状态。基线变更需要人审阅后�
 | CLI 写入的条目（如 `Claude Code-credentials`）在 file-based login keychain；能抑制其 ACL 授权框的只有 `SecKeychainSetUserInteractionAllowed(false)`，`LAContext.interactionNotAllowed` 与 `kSecUseAuthenticationUIFail` 实测无效，读取会阻塞到用户点击 | `Support/KeychainRead.swift`；`script/verify_keychain_read_contract.sh` 注释；2026-07-25 实测 | 2026-09-28 |
 | 该开关是进程级的，set→read→restore 必须串行；串行用 `lock(before:)` 限时等待，不能用 `try()`，否则并发刷新会无谓降级 | `Support/KeychainRead.swift`（`gate.lock(before:)`） | 2026-09-28 |
 | `Claude Code-credentials` 的 partition list 只有 `apple-tool:`，GUI 应用点“始终允许”无效；修法是经 `/usr/bin/security` 代读（`genericPasswordViaAppleTool`），先用只读 ACL 元数据确认不会弹框 | `Support/KeychainRead.swift`；2026-08-14 实测 | 2026-09-28 |
+| 在本进程里检查钥匙串条目的权限会泄漏内存：`SecKeychainItemCopyAccess` 每次约 33 KB，被拒绝的直接读取每次约 16 KB（只查属性不泄漏）；所以按条目的修改时间记住结论，条目没变就不再检查 | `Support/KeychainRead.swift` 的 `AppleToolGrant`；macOS 15.5 实测 | 2027-01-01 |
 | 验证“不弹框”要断言 `needsAuthorization`，不能只断言 `payload == nil`：没有该条目的机器会以 `errSecItemNotFound` 假通过 | `Tests/UsageDockTests/KeychainReadTests.swift`（“A refused item is reported as needing authorization…”） | 2026-09-28 |
 
 ## 网络与代理
@@ -106,7 +107,7 @@ Lane B 比较这些基线与上游当前状态。基线变更需要人审阅后�
 | 品牌紫/青只表达身份；状态语义保持 success `#57D19A` / warning `#FFB554` / danger `#FF6B6B`，并始终配符号与文字标签 | `Views/Theme/DashboardTheme.swift`、`design/palette.md`、`ThemeContrastTests` | 2026-09-28 |
 | provider 身份色统一为低饱和、同明度的色带（如 Claude `#BF8471`）；官方 logo 色不变；背景保持中性，语义卡只在徽章与描边着色 | `Views/Theme/DashboardTheme.swift` | 2026-09-28 |
 | 能推断用户意图的组合操作直接完成，不用提示拦截；同屏品牌元素只出现一次；UI 只显示系统语言，不做双语装饰 | 桌面端评审记录（2026-07-20） | 2026-09-28 |
-| 用户可见字符串全部走 `L10n.text` / `L10n.format` 语义 key；回退链为当前语言 → en → 内置 fallback 字典（保证无 app bundle 的 SwiftPM 测试行为确定）；`FeedPriorityClassifier` 中的中文是内容分类关键词，不翻译 | `Support/L10n.swift`、`Support/FeedPriorityClassifier.swift`、`LocalizationTests` | 2026-09-28 |
+| 用户可见字符串全部走 `L10n.text` / `L10n.format` 语义 key；回退链为当前语言 → en → 内置 fallback 字典（保证无 app bundle 的 SwiftPM 测试行为确定） | `Support/L10n.swift`、`LocalizationTests` | 2026-09-28 |
 
 ## 工具链坑
 

@@ -20,10 +20,8 @@ enum DockIconVisibility {
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private lazy var store = UsageStore()
-    private lazy var feedStore = AIFeedStore()
     private lazy var launchAtLogin = LaunchAtLoginManager()
     private var statusBarController: StatusBarController?
-    private var feedNotificationObserver: NSObjectProtocol?
     private var dataSourcesNotificationObserver: NSObjectProtocol?
     private var settingsNotificationObserver: NSObjectProtocol?
     private var dockIconCancellable: AnyCancellable?
@@ -58,19 +56,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         statusBarController = StatusBarController(
             store: store,
-            feedStore: feedStore,
             launchAtLogin: launchAtLogin
         )
         DirectSyncController.shared.attach(to: store)
-        feedNotificationObserver = NotificationCenter.default.addObserver(
-            forName: .tokenRemainOpenAIFeed,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            Task { @MainActor [weak self] in
-                self?.statusBarController?.showDashboard(section: .aiFeed)
-            }
-        }
         dataSourcesNotificationObserver = NotificationCenter.default.addObserver(
             forName: .tokenRemainOpenDataSources,
             object: nil,
@@ -116,7 +104,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     self?.statusBarController?.closeDashboardForPerformanceMeasurement()
                 }
             }
-        } else if arguments.contains("--open-dashboard") || arguments.contains("--open-ai-feed") {
+        } else if arguments.contains("--open-dashboard") {
             DispatchQueue.main.async { [weak self] in
                 self?.statusBarController?.showDashboard(section: .overview)
             }
@@ -128,11 +116,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             // Performance/QA hook: keep the real app bundle and menu-bar stack
             // running without creating the Dashboard, so hidden-idle energy can
             // be sampled reproducibly without UI automation.
+        } else if Self.launchedAsLoginItem(), TrackedProvidersStore.shared.hasCompletedOnboarding {
+            // Starting with the Mac means staying in the background: no window,
+            // and none of the memory one leaves behind.
         } else {
             DispatchQueue.main.async { [weak self] in
                 self?.statusBarController?.showDashboard(section: .overview)
             }
         }
+    }
+
+    /// macOS marks the open event of an app it starts at login.
+    private static func launchedAsLoginItem() -> Bool {
+        guard let event = NSAppleEventManager.shared().currentAppleEvent,
+              event.eventID == AEEventID(kAEOpenApplication) else { return false }
+        return event.paramDescriptor(forKeyword: AEKeyword(keyAEPropData))?.enumCodeValue
+            == OSType(keyAELaunchedAsLogInItem)
     }
 
     /// The Dock click is fully handled here, so the system's default reopen
@@ -156,22 +155,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         AppUpdateController.shared.checkIfDue()
         CrossDeviceSyncController.shared.checkNow()
 #endif
-    }
-
-    func application(
-        _ application: NSApplication,
-        didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data
-    ) {
-        Task { [weak self] in
-            await self?.feedStore.didRegisterForRemoteNotifications(deviceToken: deviceToken)
-        }
-    }
-
-    func application(
-        _ application: NSApplication,
-        didFailToRegisterForRemoteNotificationsWithError error: Error
-    ) {
-        feedStore.didFailToRegisterForRemoteNotifications(error)
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {

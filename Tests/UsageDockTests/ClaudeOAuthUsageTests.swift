@@ -1012,6 +1012,49 @@ struct ClaudeAppleToolDelegateTests {
         #expect(result.source == .keychain)
     }
 
+    /// A refused direct read leaks the item's ACL inside Security.framework, so
+    /// a known grant must keep the every-minute refresh away from it.
+    @Test("A known grant goes straight to the Apple tool")
+    func knownGrantSkipsTheDirectRead() async {
+        let directReads = ClaudeLockedValue(0)
+        let consulted = ClaudeLockedValue(false)
+        var reader = reader(
+            keychain: KeychainRead.Outcome(payload: nil, status: errSecAuthFailed),
+            delegate: KeychainRead.Outcome(payload: Self.usablePayload, status: errSecSuccess),
+            delegateConsulted: consulted
+        )
+        reader.keychainPayload = { _, _ in
+            directReads.set(directReads.get() + 1)
+            return KeychainRead.Outcome(payload: nil, status: errSecAuthFailed)
+        }
+        reader.hasAppleToolGrant = { _ in true }
+
+        let result = await reader.readAllowingAppleTool()
+        #expect(result.credentials?.accessToken == "sk-ant-oat01-delegated")
+        #expect(result.source == .keychain)
+        #expect(directReads.get() == 0)
+
+        // The user's explicit authorization still has to reach the system dialog.
+        _ = await reader.readAllowingAppleTool(keychainInteraction: .allowed)
+        #expect(directReads.get() == 1)
+    }
+
+    @Test("A grant that stops working falls back to the direct read")
+    func staleGrantFallsBack() async {
+        let consulted = ClaudeLockedValue(false)
+        var reader = reader(
+            keychain: KeychainRead.Outcome(payload: Self.usablePayload, status: errSecSuccess),
+            delegate: KeychainRead.Outcome(payload: nil, status: errSecInteractionNotAllowed),
+            delegateConsulted: consulted
+        )
+        reader.hasAppleToolGrant = { _ in true }
+
+        let result = await reader.readAllowingAppleTool()
+
+        #expect(consulted.get())
+        #expect(result.credentials?.accessToken == "sk-ant-oat01-delegated")
+    }
+
     @Test("An expired delegated token is reported as expired, not as usable")
     func reportsExpiredDelegatedToken() async {
         let expired = Date().addingTimeInterval(-3_600).timeIntervalSince1970 * 1000

@@ -5,15 +5,6 @@ import SwiftUI
 @MainActor
 final class DashboardVisibility: ObservableObject {
     @Published private(set) var isVisible = false
-    /// Ordered in or minimized, even while covered. Unlike `isVisible`, this
-    /// only turns false when the window closes, so occlusion or minimizing
-    /// never discards an unsaved draft.
-    @Published private(set) var isWindowOpen = false
-
-    func setWindowOpen(_ open: Bool) {
-        guard open != isWindowOpen else { return }
-        isWindowOpen = open
-    }
 
     @discardableResult
     func setVisible(_ visible: Bool) -> Bool {
@@ -39,11 +30,18 @@ final class DashboardVisibility: ObservableObject {
 ///
 /// TokenRemain is a regular Dock-resident desktop app. The menu-bar status
 /// item is a companion surface, while this controller owns the primary window.
+///
+/// One controller lives exactly as long as its window is open. Closing releases
+/// the window and its whole view tree: kept alive behind a closed window they
+/// cost the menu-bar app more than twice the memory it needs. Covering or
+/// minimizing the window releases nothing, so an unsaved draft survives both.
 @MainActor
 final class DashboardWindowController: NSWindowController {
+    private static let frameName = "UsageDockDashboard"
     private let navigator = DashboardNavigator()
     private let visibility = DashboardVisibility()
     private let onBecameVisible: () -> Void
+    private let onClosed: () -> Void
     private var visibilityObservers: [NSObjectProtocol] = []
     private var backgroundLightnessObserver: AnyCancellable?
 
@@ -56,23 +54,21 @@ final class DashboardWindowController: NSWindowController {
 
     init(
         store: UsageStore,
-        feedStore: AIFeedStore,
         launchAtLogin: LaunchAtLoginManager,
-        onBecameVisible: @escaping () -> Void
+        onBecameVisible: @escaping () -> Void,
+        onClosed: @escaping () -> Void
     ) {
-        self.onBecameVisible = onBecameVisible
         let navigator = self.navigator
+        self.onBecameVisible = onBecameVisible
+        self.onClosed = onClosed
         let visibility = self.visibility
         let hosting = NSHostingController(
-            rootView: DashboardWindowRoot(visibility: visibility) {
-                DashboardView(
-                    store: store,
-                    feedStore: feedStore,
-                    launchAtLogin: launchAtLogin,
-                    navigator: navigator,
-                    visibility: visibility
-                )
-            }
+            rootView: DashboardView(
+                store: store,
+                launchAtLogin: launchAtLogin,
+                navigator: navigator,
+                visibility: visibility
+            )
         )
         FixedHostingWindowSizing.configure(hosting)
 
@@ -100,8 +96,11 @@ final class DashboardWindowController: NSWindowController {
         window.isReleasedWhenClosed = false
         window.minSize = NSSize(width: 960, height: 640)
         window.setContentSize(NSSize(width: 1180, height: 760))
-        window.setFrameAutosaveName("UsageDockDashboard")
-        window.center()
+        // Each opening builds a new window, so put it back where the last one was.
+        if !window.setFrameUsingName(Self.frameName) {
+            window.center()
+        }
+        window.setFrameAutosaveName(Self.frameName)
 
         super.init(window: window)
         let center = NotificationCenter.default
@@ -117,7 +116,12 @@ final class DashboardWindowController: NSWindowController {
                     guard let self, let window = self.window else { return }
                     if name == NSWindow.willCloseNotification {
                         self.visibility.setVisible(false)
-                        self.visibility.setWindowOpen(false)
+                        guard !window.isVisible else { return }
+                        // Free the name for the next window, and drop the view
+                        // tree even if AppKit still holds this one for a while.
+                        window.setFrameAutosaveName("")
+                        window.contentViewController = nil
+                        self.onClosed()
                     } else if self.visibility.update(from: window) {
                         self.onBecameVisible()
                     }
@@ -168,7 +172,6 @@ final class DashboardWindowController: NSWindowController {
             wasOnScreen: window.map { $0.isVisible && !$0.isMiniaturized } ?? false,
             reduceMotion: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
         )
-        visibility.setWindowOpen(true)
         if animates, let window {
             // Build and lay out the new view tree while the window is still
             // off screen. (SwiftUI does not draw it until it is on screen.)
@@ -215,22 +218,5 @@ final class DashboardWindowController: NSWindowController {
     /// opened animates in, unless Reduce Motion is on.
     nonisolated static func opensWithAnimation(wasOnScreen: Bool, reduceMotion: Bool) -> Bool {
         !wasOnScreen && !reduceMotion
-    }
-}
-
-/// A closed Dashboard keeps its window, frame and selected section for the
-/// next open, but not a live view tree: SwiftUI would otherwise re-evaluate and
-/// lay out the last section — keychain-backed credential rows included — on
-/// every UsageStore change while nobody can see it.
-private struct DashboardWindowRoot<Content: View>: View {
-    @ObservedObject var visibility: DashboardVisibility
-    @ViewBuilder let content: () -> Content
-
-    var body: some View {
-        if visibility.isWindowOpen {
-            content()
-        } else {
-            Color.clear
-        }
     }
 }

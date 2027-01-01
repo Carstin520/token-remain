@@ -1,5 +1,4 @@
 "widget.local_usage" = "Локальное использование сегодня";
-"widget.ai_feed" = "Лента ИИ";
 "usage.api_cost" = "Стоимость API";
 "nav.group.monitor" = "МОНИТОРИНГ";
 "nav.group.system" = "СИСТЕМА";
@@ -31,11 +30,6 @@
 "risk.summary.high" = "Квота почти исчерпана. Используйте осторожно или дождитесь сброса.";
 "risk.summary.unknown" = "Официального снимка квоты пока нет. Повтор будет выполнен автоматически.";
 "risk.summary.projected_runout" = "%1$@ %2$@ предположительно закончится через %3$@, до официального сброса. Снизьте использование или смените поставщика.";
-"feed.tier.primary" = "Основной";
-"feed.tier.rotating" = "Дополнительный";
-"feed.priority.token" = "Квота / Token";
-"feed.priority.update" = "Важное обновление";
-"feed.priority.normal" = "Обновление";
 "duration.days_hours_minutes" = "%1$d д %2$d ч %3$d мин";
 "duration.days_hours" = "%1$d д %2$d ч";
 "duration.hours_minutes" = "%1$d ч %2$d мин";
@@ -89,13 +83,6 @@
 "usage.provider_accessibility" = "%1$@, стоимость API %2$@, %3$@ tokens";
 "quota.loading_official" = "Чтение официальной квоты…";
 "quota.login_recovery_hint" = "Вход не обнаружен; войдите, чтобы данные восстановились автоматически";
-"feed.updating" = "Обновление";
-"feed.item_count" = "%d записей";
-"feed.filtering" = "Поиск важных обновлений…";
-"feed.full_top_stories" = "Главные новости полностью";
-"feed.important_updates" = "Важные обновления";
-"feed.view_all" = "Показать все";
-"feed.open_x_hint" = "Открыть исходную публикацию в X";
 
 /* Spend tiles & extra usage (OpenUsage-style) */
 "usage.spend_today" = "Сегодня";

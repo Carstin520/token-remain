@@ -14,7 +14,6 @@ final class FloatingWidgetWindowController: NSWindowController, NSWindowDelegate
 
     init(
         store: UsageStore,
-        feedStore: AIFeedStore,
         launchAtLogin: LaunchAtLoginManager,
         layout: PopoverLayoutStore,
         onOpenDashboard: @escaping (DashboardSection) -> Void,
@@ -24,7 +23,6 @@ final class FloatingWidgetWindowController: NSWindowController, NSWindowDelegate
         let hosting = NSHostingController(
             rootView: UsageMenuView(
                 store: store,
-                feedStore: feedStore,
                 launchAtLogin: launchAtLogin,
                 layout: layout,
                 onOpenDashboard: onOpenDashboard
@@ -106,6 +104,8 @@ final class FloatingWidgetWindowController: NSWindowController, NSWindowDelegate
     func hide() {
         window?.orderOut(nil)
         wasActuallyVisible = false
+        // Free the name for the next window; hiding also ends this controller.
+        window?.setFrameAutosaveName("")
     }
 
     func windowWillClose(_ notification: Notification) {

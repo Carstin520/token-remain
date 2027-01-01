@@ -32,7 +32,6 @@
 "risk.summary.unknown" = "공식 한도 스냅샷이 아직 없습니다. 자동으로 다시 시도합니다.";
 "risk.summary.projected_runout" = "%1$@ %2$@ 창은 공식 재설정보다 이른 %3$@ 후 소진될 것으로 예상됩니다. 사용을 줄이거나 제공업체를 전환하세요.";
 "feed.tier.primary" = "기본";
-"feed.tier.rotating" = "보조";
 "feed.priority.token" = "한도 / Token";
 "feed.priority.update" = "주요 업데이트";
 "feed.priority.normal" = "업데이트";
@@ -103,7 +102,6 @@
 "feed.full_top_stories" = "인기 소식 전체";
 "feed.important_updates" = "중요 업데이트";
 "feed.view_all" = "모두 보기";
-"feed.open_x_hint" = "X에서 원문 게시물 열기";
 
 /* Spend tiles & extra usage (OpenUsage-style) */
 "usage.spend_today" = "오늘";
@@ -182,7 +180,6 @@
 "datasource.diagnostics_title" = "최근 새로 고침 진단 정보";
 "datasource.feed_active" = "백그라운드에서 할당량, 제품 출시, 서비스 상태 업데이트를 자동 선별합니다";
 "datasource.feed_name" = "AI 큐레이션 피드";
-"datasource.feed_waiting" = "백그라운드에서 큐레이션 콘텐츠 동기화 대기 중";
 "datasource.healthy" = "정상";
 "datasource.key_saved_placeholder" = "저장됨 (새 Key를 붙여넣으면 교체됩니다)";
 "datasource.credential_authorization_placeholder" = "승인 필요(다시 붙여넣어 복구)";
@@ -205,9 +202,6 @@
 "devices.os_version" = "OS 버전";
 "devices.this_mac" = "이 Mac";
 "devices.this_mac_subtitle" = "현재 모니터링 중인 기기";
-"feed.allow_notifications" = "알림 허용";
-"feed.curated.api_error" = "TokenRemain 큐레이션 소스 %1$d: %2$@";
-"feed.curated.invalid_response" = "TokenRemain 큐레이션 소스가 인식할 수 없는 데이터를 반환했습니다";
 "feed.empty_message" = "주목할 만한 새 소식이 생기면 여기에 자동으로 표시됩니다.";
 "feed.empty_title" = "중요 소식 없음";
 "feed.important_subtitle" = "할당량, 가격, 제품 출시, 서비스 상태 우선";
@@ -216,22 +210,13 @@
 "feed.more_title" = "더 볼만한 소식";
 "feed.notification.title_major_update" = "TokenRemain · AI 주요 업데이트";
 "feed.notification.title_token" = "TokenRemain · Token / 할당량 업데이트";
-"feed.notification_auth_failed" = "알림 권한 요청 실패: %1$@";
 "feed.notifications" = "알림";
 "feed.notify_accessibility" = "중요 소식 알림";
-"feed.notify_denied" = "시스템에서 알림이 거부되었습니다. 시스템 설정에서 허용해 주세요";
 "feed.notify_off" = "알림 꺼짐";
 "feed.notify_on_desc" = "할당량 재설정과 주요 업데이트를 시스템 알림으로 알려 드립니다";
-"feed.notify_prompt" = "알림을 허용하면 중요한 변화를 바로 알려 드립니다";
-"feed.notify_title" = "중요 소식 알림";
-"feed.notify_unknown" = "알림 상태 알 수 없음";
-"feed.post_accessibility" = "%1$@: %2$@";
-"feed.rotating_refresh_failed" = "보조 티어 새로 고침 실패: %1$@";
 "feed.section_subtitle" = "내 할당량과 워크플로에 직접 관련된 큐레이션 업데이트";
-"feed.source.curated" = "TokenRemain 큐레이션 소스 · 검수된 콘텐츠";
 "feed.syncing_message" = "내 할당량과 워크플로에 직접 관련된 소식을 선별하는 중입니다.";
 "feed.syncing_title" = "큐레이션 소식 동기화 중";
-"feed.trending_accessibility" = "인기 %1$d위, %2$@: %3$@";
 "feed.trending_loading" = "인기 소식을 수집하는 중…";
 "feed.trending_subtitle" = "지금 가장 주목할 소식";
 "feed.update_unavailable" = "큐레이션 소식을 지금은 업데이트할 수 없습니다. 앱이 백그라운드에서 자동으로 다시 시도합니다.";

@@ -3,7 +3,6 @@ import Foundation
 import UserNotifications
 
 extension Notification.Name {
-    static let tokenRemainOpenAIFeed = Notification.Name("tokenRemain.openAIFeed")
     static let tokenRemainOpenDataSources = Notification.Name("tokenRemain.openDataSources")
     /// Settings live in the Dashboard; the app menu, ⌘, and any stray system
     /// request for the SwiftUI Settings window route here instead.
@@ -11,10 +10,9 @@ extension Notification.Name {
 }
 
 /// The app's single owner of `UNUserNotificationCenter`. Only one delegate can
-/// be installed per process, so every notification the app posts — feed posts
-/// and provider session alerts alike — goes through this one instance;
-/// a second one would silently take over foreground presentation and tap
-/// routing from the first.
+/// be installed per process, so every notification the app posts goes through
+/// this one instance; a second one would silently take over foreground
+/// presentation and tap routing from the first.
 final class UserNotificationService: NSObject, UNUserNotificationCenterDelegate, @unchecked Sendable {
     static let shared = UserNotificationService()
 
@@ -42,25 +40,6 @@ final class UserNotificationService: NSObject, UNUserNotificationCenterDelegate,
     func authorizationStatus() async -> UNAuthorizationStatus {
         guard isAvailable else { return .notDetermined }
         return await center.notificationSettings().authorizationStatus
-    }
-
-    func notify(post: AIFeedPost) async {
-        guard isAvailable else { return }
-        let content = UNMutableNotificationContent()
-        content.title = post.priority == .tokenReset
-            ? L10n.text("feed.notification.title_token")
-            : L10n.text("feed.notification.title_major_update")
-        content.subtitle = "\(post.displayName) · @\(post.username)"
-        content.body = post.text.truncated(to: 180)
-        content.sound = .default
-        content.userInfo = ["url": post.postURL.absoluteString]
-
-        let request = UNNotificationRequest(
-            identifier: "ai-feed-\(post.id)",
-            content: content,
-            trigger: nil
-        )
-        try? await center.add(request)
     }
 
     /// A lost provider session is the one failure the app cannot recover from
@@ -126,21 +105,9 @@ final class UserNotificationService: NSObject, UNUserNotificationCenterDelegate,
         didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
-        if let value = response.notification.request.content.userInfo["url"] as? String,
-           let url = URL(string: value) {
-            NSWorkspace.shared.open(url)
-        } else if response.notification.request.content.userInfo["route"] as? String == "feed" {
-            NotificationCenter.default.post(name: .tokenRemainOpenAIFeed, object: nil)
-        } else if response.notification.request.content.userInfo["route"] as? String == "dataSources" {
+        if response.notification.request.content.userInfo["route"] as? String == "dataSources" {
             NotificationCenter.default.post(name: .tokenRemainOpenDataSources, object: nil)
         }
         completionHandler()
-    }
-}
-
-private extension String {
-    func truncated(to limit: Int) -> String {
-        guard count > limit else { return self }
-        return String(prefix(limit - 1)) + "…"
     }
 }

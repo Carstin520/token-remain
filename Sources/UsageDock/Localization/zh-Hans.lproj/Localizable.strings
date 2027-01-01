@@ -32,7 +32,6 @@
 "risk.summary.unknown" = "尚未读取到官方额度快照，稍后将自动重试。";
 "risk.summary.projected_runout" = "%1$@ %2$@窗口按当前平均节奏预计 %3$@ 后用尽，早于官方重置。建议放缓或切换服务商。";
 "feed.tier.primary" = "第一梯队";
-"feed.tier.rotating" = "第二梯队";
 "feed.priority.token" = "额度 / Token";
 "feed.priority.update" = "重大更新";
 "feed.priority.normal" = "动态";
@@ -104,7 +103,6 @@
 "feed.full_top_stories" = "热门内容全文";
 "feed.important_updates" = "精选重要动态";
 "feed.view_all" = "查看全部";
-"feed.open_x_hint" = "在 X 打开原帖";
 
 /* Spend tiles & extra usage (OpenUsage-style) */
 "usage.spend_today" = "今日";
@@ -180,7 +178,6 @@
 "datasource.diagnostics_title" = "最近一次刷新的诊断信息";
 "datasource.feed_active" = "后台自动筛选额度、产品发布与服务状态更新";
 "datasource.feed_name" = "AI 精选动态";
-"datasource.feed_waiting" = "等待后台同步精选内容";
 "datasource.healthy" = "正常";
 "datasource.key_saved_placeholder" = "已保存（粘贴新 Key 可替换）";
 "datasource.credential_authorization_placeholder" = "需要授权（再次粘贴凭据可修复）";
@@ -204,9 +201,6 @@
 "devices.os_version" = "系统版本";
 "devices.this_mac" = "这台 Mac";
 "devices.this_mac_subtitle" = "当前受监测的设备";
-"feed.allow_notifications" = "允许通知";
-"feed.curated.api_error" = "TokenRemain 精选源 %1$d：%2$@";
-"feed.curated.invalid_response" = "TokenRemain 精选源返回了无法识别的数据";
 "feed.empty_message" = "有值得关注的新消息时会自动出现在这里。";
 "feed.empty_title" = "暂无重要动态";
 "feed.important_subtitle" = "额度、价格、产品发布和服务状态优先";
@@ -215,22 +209,13 @@
 "feed.more_title" = "更多值得关注";
 "feed.notification.title_major_update" = "TokenRemain · AI 重大更新";
 "feed.notification.title_token" = "TokenRemain · Token / 额度更新";
-"feed.notification_auth_failed" = "通知授权失败：%1$@";
 "feed.notifications" = "通知";
 "feed.notify_accessibility" = "重要动态通知";
-"feed.notify_denied" = "通知已被系统拒绝，请到系统设置中开启";
 "feed.notify_off" = "通知已关闭";
 "feed.notify_on_desc" = "额度重置和重大更新会通过系统通知提醒";
-"feed.notify_prompt" = "允许通知后，重要变化会第一时间提醒";
-"feed.notify_title" = "重要动态提醒";
-"feed.notify_unknown" = "通知状态未知";
-"feed.post_accessibility" = "%1$@：%2$@";
-"feed.rotating_refresh_failed" = "第二梯队刷新失败：%1$@";
 "feed.section_subtitle" = "与你的额度和工作流直接相关的精选更新";
-"feed.source.curated" = "TokenRemain 精选源 · 已审核内容";
 "feed.syncing_message" = "正在筛选与你的额度和工作流直接相关的信息。";
 "feed.syncing_title" = "正在同步精选动态";
-"feed.trending_accessibility" = "热门第 %1$d 条，%2$@：%3$@";
 "feed.trending_loading" = "正在捕捉热门动态…";
 "feed.trending_subtitle" = "此刻最值得关注";
 "feed.update_unavailable" = "精选动态暂时无法更新，应用会在后台自动重试。";

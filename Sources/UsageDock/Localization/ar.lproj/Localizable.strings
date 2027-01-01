@@ -1,5 +1,4 @@
 "widget.local_usage" = "الاستخدام المحلي اليوم";
-"widget.ai_feed" = "موجز الذكاء الاصطناعي";
 "usage.api_cost" = "تكلفة API";
 "nav.group.monitor" = "المراقبة";
 "nav.group.system" = "النظام";
@@ -31,11 +30,6 @@
 "risk.summary.high" = "الحصة على وشك النفاد. استخدم بحذر أو انتظر إعادة الضبط.";
 "risk.summary.unknown" = "لا توجد لقطة رسمية للحصة بعد. ستتم إعادة المحاولة تلقائيًا.";
 "risk.summary.projected_runout" = "من المتوقع أن تنفد نافذة %2$@ لدى %1$@ خلال %3$@، قبل إعادة الضبط الرسمية. خفف الاستخدام أو بدّل المزوّد.";
-"feed.tier.primary" = "أساسي";
-"feed.tier.rotating" = "ثانوي";
-"feed.priority.token" = "الحصة / Token";
-"feed.priority.update" = "تحديث مهم";
-"feed.priority.normal" = "تحديث";
 "duration.days_hours_minutes" = "%1$d ي %2$d س %3$d د";
 "duration.days_hours" = "%1$d ي %2$d س";
 "duration.hours_minutes" = "%1$d س %2$d د";
@@ -89,13 +83,6 @@
 "usage.provider_accessibility" = "%1$@، تكلفة API ‏%2$@، %3$@ tokens";
 "quota.loading_official" = "جارٍ قراءة الحصة الرسمية…";
 "quota.login_recovery_hint" = "لم يُكتشف تسجيل الدخول؛ سجّل الدخول لاستعادة البيانات تلقائيًا";
-"feed.updating" = "جارٍ التحديث";
-"feed.item_count" = "%d عناصر";
-"feed.filtering" = "جارٍ البحث عن تحديثات تستحق الاهتمام…";
-"feed.full_top_stories" = "كامل أهم الأخبار";
-"feed.important_updates" = "تحديثات مهمة";
-"feed.view_all" = "عرض الكل";
-"feed.open_x_hint" = "فتح المنشور الأصلي على X";
 
 /* Spend tiles & extra usage (OpenUsage-style) */
 "usage.spend_today" = "اليوم";

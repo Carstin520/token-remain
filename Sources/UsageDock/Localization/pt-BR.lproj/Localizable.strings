@@ -1,5 +1,4 @@
 "widget.local_usage" = "Uso local de hoje";
-"widget.ai_feed" = "Feed de IA";
 "usage.api_cost" = "Custo da API";
 "nav.group.monitor" = "MONITOR";
 "nav.group.system" = "SISTEMA";
@@ -31,11 +30,6 @@
 "risk.summary.high" = "A cota está quase esgotada. Use com cuidado ou aguarde a redefinição.";
 "risk.summary.unknown" = "Ainda não há um retrato oficial da cota. A nova tentativa será automática.";
 "risk.summary.projected_runout" = "%1$@ %2$@ deve se esgotar em %3$@, antes da redefinição oficial. Reduza o uso ou troque de provedor.";
-"feed.tier.primary" = "Principal";
-"feed.tier.rotating" = "Secundário";
-"feed.priority.token" = "Cota / Token";
-"feed.priority.update" = "Atualização importante";
-"feed.priority.normal" = "Atualização";
 "duration.days_hours_minutes" = "%1$d d %2$d h %3$d min";
 "duration.days_hours" = "%1$d d %2$d h";
 "duration.hours_minutes" = "%1$d h %2$d min";
@@ -89,13 +83,6 @@
 "usage.provider_accessibility" = "%1$@, custo de API %2$@, %3$@ tokens";
 "quota.loading_official" = "Lendo cota oficial…";
 "quota.login_recovery_hint" = "Login não detectado; entre para restaurar os dados automaticamente";
-"feed.updating" = "Atualizando";
-"feed.item_count" = "%d itens";
-"feed.filtering" = "Buscando novidades relevantes…";
-"feed.full_top_stories" = "Principais notícias completas";
-"feed.important_updates" = "Atualizações importantes";
-"feed.view_all" = "Ver tudo";
-"feed.open_x_hint" = "Abrir a publicação original no X";
 
 /* Spend tiles & extra usage (OpenUsage-style) */
 "usage.spend_today" = "Hoje";
